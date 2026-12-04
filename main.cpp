@@ -1,7 +1,7 @@
 #include <windows.h>
 #include <gl/gl.h>
 #include <gl/glu.h>
-#include <gL/glut.h>
+#include <gl/glut.h>
 
 #include "config.h"
 #include "game.h"
@@ -29,10 +29,13 @@ void InitGraphics(int argc, char *argv[]) {
 
 	GameInit();
 
+	glutIgnoreKeyRepeat(1);              // clean key down/up for movement
 	glutDisplayFunc(OnDisplay);
 	glutReshapeFunc(GameReshape);
 	glutKeyboardFunc(GameKey);
+	glutKeyboardUpFunc(GameKeyUp);
 	glutSpecialFunc(GameSpecialKey);
+	glutSpecialUpFunc(GameSpecialKeyUp);
 	glutMouseFunc(GameMouseClick);
 	glutPassiveMotionFunc(GameMouseMove);
 	glutTimerFunc(FRAME_MS, OnTimer, 0);

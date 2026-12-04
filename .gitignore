@@ -3,4 +3,5 @@
 *.ilk
 *.exp
 *.exe
+build/
 .vs/

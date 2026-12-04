@@ -2,7 +2,7 @@
 #include <gl/glut.h>
 #include "input.h"
 
-#pragma comment(lib, "user32.lib")
+#pragma comment(lib, "user32.lib")   // for GetAsyncKeyState
 
 // Keys are read straight from Windows (GetAsyncKeyState) because the old
 // glut32.dll does not reliably send "key released" events (keys got stuck).
