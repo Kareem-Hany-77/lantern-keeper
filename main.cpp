@@ -1,0 +1,64 @@
+#include <windows.h>
+#include <gl/gl.h>
+#include <gl/glu.h>
+#include <gL/glut.h>
+
+#include "config.h"
+#include "game.h"
+
+#pragma comment(lib, "opengl32.lib")
+#pragma comment(lib, "glu32.lib")
+#pragma comment(lib, "glut32.lib")
+
+void InitGraphics(int argc, char *argv[]);
+void SetTransformations();
+void OnDisplay();
+void OnTimer(int value);
+
+int main(int argc, char *argv[]) {
+	InitGraphics(argc, argv);
+	return 0;
+}
+
+void InitGraphics(int argc, char *argv[]) {
+	glutInit(&argc, argv);
+	glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA);
+	glutInitWindowPosition(100, 100);
+	glutInitWindowSize(WINDOW_W, WINDOW_H);
+	glutCreateWindow("Lantern Keeper");
+
+	GameInit();
+
+	glutDisplayFunc(OnDisplay);
+	glutReshapeFunc(GameReshape);
+	glutKeyboardFunc(GameKey);
+	glutSpecialFunc(GameSpecialKey);
+	glutMouseFunc(GameMouseClick);
+	glutPassiveMotionFunc(GameMouseMove);
+	glutTimerFunc(FRAME_MS, OnTimer, 0);
+	glutMainLoop();
+}
+
+void SetTransformations() {
+	glMatrixMode(GL_PROJECTION);
+	glLoadIdentity();
+	gluOrtho2D(0, WORLD_W, 0, WORLD_H);
+	glMatrixMode(GL_MODELVIEW);
+	glLoadIdentity();
+}
+
+void OnTimer(int value) {
+	GameUpdate();
+	glutPostRedisplay();
+	glutTimerFunc(FRAME_MS, OnTimer, 0);
+}
+
+void OnDisplay() {
+	glClearColor(0.05f, 0.05f, 0.09f, 1);   // dark cave
+	glClear(GL_COLOR_BUFFER_BIT);
+	SetTransformations();
+
+	GameDraw();
+
+	glutSwapBuffers();
+}
