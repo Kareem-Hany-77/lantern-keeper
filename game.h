@@ -12,7 +12,9 @@ void GameInit();
 void GameUpdate();                         // called every timer tick
 void GameDraw();                           // called from OnDisplay
 void GameKey(unsigned char key, int x, int y);
+void GameKeyUp(unsigned char key, int x, int y);
 void GameSpecialKey(int key, int x, int y);
+void GameSpecialKeyUp(int key, int x, int y);
 void GameMouseClick(int button, int state, int x, int y);
 void GameMouseMove(int x, int y);
 void GameReshape(int w, int h);

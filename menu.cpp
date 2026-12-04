@@ -2,6 +2,7 @@
 #include <gl/gl.h>
 #include <gl/glut.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include "menu.h"
 #include "game.h"
 #include "config.h"

@@ -2,11 +2,11 @@
 #include <gl/gl.h>
 #include <gl/glu.h>
 #include <gl/glut.h>
-#include <stdio.h>
 #include "game.h"
 #include "config.h"
 #include "menu.h"
-#include "text.h"
+#include "play.h"
+#include "input.h"
 
 GameState gState = STATE_MENU;
 GameMode  gMode  = MODE_SURVIVAL;
@@ -27,6 +27,7 @@ void GameInit() {
 void StartGame(GameMode mode, int level) {
 	gMode = mode;
 	gLevel = level;
+	PlayInit(mode, level);
 	gState = STATE_PLAYING;
 }
 
@@ -35,46 +36,42 @@ void GoToMenu() {
 }
 
 void GameUpdate() {
-	switch (gState) {
-		case STATE_PLAYING: /* later: player, enemies, light, oil */ break;
-		default: break;
-	}
-}
-
-static void DrawPlaceholderPlaying() {
-	char buf[64];
-	glColor3f(1, 1, 1);
-	if (gMode == MODE_SURVIVAL) sprintf(buf, "SURVIVAL MODE");
-	else                        sprintf(buf, "LEVEL %d / %d", gLevel, LEVEL_COUNT);
-	DrawTextCentered(WORLD_W / 2, WORLD_H / 2 + 20, buf, GLUT_BITMAP_TIMES_ROMAN_24);
-	glColor3f(0.6f, 0.6f, 0.6f);
-	DrawTextCentered(WORLD_W / 2, WORLD_H / 2 - 20, "(game goes here)  -  ESC to go back");
+	if (gState == STATE_PLAYING) PlayUpdate();
 }
 
 void GameDraw() {
 	switch (gState) {
 		case STATE_MENU:         MenuDraw();        break;
 		case STATE_LEVEL_SELECT: LevelSelectDraw(); break;
-		case STATE_PLAYING:      DrawPlaceholderPlaying(); break;
+		case STATE_PLAYING:      PlayDraw();        break;
 	}
 }
 
+// ---------- keyboard ----------
 void GameKey(unsigned char key, int x, int y) {
+	InputKeyDown(key);
 	switch (gState) {
 		case STATE_MENU:         MenuKey(key);        break;
 		case STATE_LEVEL_SELECT: LevelSelectKey(key); break;
-		case STATE_PLAYING:      if (key == 27) GoToMenu(); break;
+		case STATE_PLAYING:      PlayKey(key);        break;
 	}
+}
+
+void GameKeyUp(unsigned char key, int x, int y) {
+	InputKeyUp(key);
 }
 
 void GameSpecialKey(int key, int x, int y) {
-	switch (gState) {
-		case STATE_MENU:         MenuSpecialKey(key);        break;
-		case STATE_LEVEL_SELECT: LevelSelectSpecialKey(key); break;
-		default: break;
-	}
+	InputSpecialDown(key);
+	if (gState == STATE_MENU)         MenuSpecialKey(key);
+	if (gState == STATE_LEVEL_SELECT) LevelSelectSpecialKey(key);
 }
 
+void GameSpecialKeyUp(int key, int x, int y) {
+	InputSpecialUp(key);
+}
+
+// ---------- mouse / window ----------
 void GameMouseMove(int x, int y) {
 	float wx, wy; ToWorld(x, y, wx, wy);
 	if (gState == STATE_MENU)         MenuMouseMove(wx, wy);
