@@ -19,4 +19,11 @@ const float MAX_FALL   = 15.0f;
 const float PLAYER_WIDTH = 28.0f;
 const float PLAYER_HEIGHT = 40.0f;
 
+// ---- oil + light ----
+const float OIL_MAX      = 100.0f;
+const float OIL_DRAIN    = 0.025f;   // per frame (~66 s from full to empty)
+const float OIL_PICKUP   = 25.0f;    // oil gained per drop
+const float LIGHT_MIN_R  = 45.0f;    // light radius when almost empty
+const float LIGHT_MAX_R  = 260.0f;   // light radius when full
+
 #endif
