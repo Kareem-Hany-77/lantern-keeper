@@ -1,6 +1,6 @@
 #include "sprite.h"
 
-// Crawler 15x11, bat 13x8, oil drop 7x11 pixels (drawn at 2x)
+// Crawler 15x11, bat 13x8, ghost 13x15, oil drop 7x11 pixels (drawn at 2x)
 // One character = one pixel ("." transparent). Colours are in sprite.cpp.
 
 static const char *const CRAWLER_A_ROWS[11] = {
@@ -56,6 +56,44 @@ static const char *const BAT_DOWN_ROWS[8] = {
 	"v...........v",
 };
 const Sprite SPR_BAT_DOWN = { 13, 8, BAT_DOWN_ROWS };
+
+static const char *const GHOST_A_ROWS[15] = {
+	"....GGGGGG...",
+	"..GGGGGGGGG..",
+	".QGGGGGGGGGG.",
+	".QGGGGGGGGGG.",
+	"QQGGGGGGGGGGG",
+	"QQGkkGGGkkGGG",
+	"QQGkkGGGkkGGG",
+	"QQGkkGGGkkGGG",
+	"QQGGGGGGGGGGQ",
+	"QQGGGkkkGGGGG",
+	"QQQQQQkQQQQQQ",
+	"QQQQQQQQQQQQQ",
+	"QQ.QQQ.QQQ.QQ",
+	"Q...QQ..QQ..Q",
+	".............",
+};
+const Sprite SPR_GHOST_A = { 13, 15, GHOST_A_ROWS };
+
+static const char *const GHOST_B_ROWS[15] = {
+	"....GGGGGG...",
+	"..GGGGGGGGG..",
+	".QGGGGGGGGGG.",
+	".QGGGGGGGGGG.",
+	"QQGGGGGGGGGGG",
+	"QQGkkGGGkkGGG",
+	"QQGkkGGGkkGGG",
+	"QQGkkGGGkkGGG",
+	"QQGGGGGGGGGGQ",
+	"QQGGGkkkGGGGG",
+	"QQQQQQkQQQQQQ",
+	"QQQQQQQQQQQQQ",
+	"Q.QQQ.QQQ.QQ.",
+	"Q..QQ..QQ..QQ",
+	".............",
+};
+const Sprite SPR_GHOST_B = { 13, 15, GHOST_B_ROWS };
 
 static const char *const OIL_DROP_ROWS[11] = {
 	"...o...",

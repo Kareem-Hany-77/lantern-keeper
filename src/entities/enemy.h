@@ -1,7 +1,7 @@
 #ifndef ENEMY_H
 #define ENEMY_H
 
-enum EnemyType { ENEMY_CRAWLER, ENEMY_BAT };
+enum EnemyType { ENEMY_CRAWLER, ENEMY_BAT, ENEMY_GHOST };
 
 struct Enemy {
 	float x, y, w, h;      // bottom-left corner + size
@@ -20,6 +20,7 @@ extern int   gEnemyCount;
 
 void EnemiesClear();
 int  EnemyAdd(EnemyType type, float x, float y);   // returns its index, or -1 if full
+int  EnemiesCount(EnemyType type);   // how many of this type are alive
 int  EnemiesPurgeFrozen(int frames);   // removes enemies frozen for >= frames, returns how many
 void EnemiesDraw();            // bodies: drawn BEFORE the darkness, so they hide in it
 void EnemiesDrawEyes();        // glowing eyes: drawn AFTER the darkness, so they show in it

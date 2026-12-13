@@ -41,6 +41,8 @@ static bool Palette(char c, float &r, float &g, float &b) {
 	case 'o': r = 1.00f; g = 0.55f; b = 0.10f; return true;
 	case 'O': r = 1.00f; g = 0.88f; b = 0.55f; return true;
 	case 'd': r = 0.80f; g = 0.38f; b = 0.05f; return true;
+	case 'G': r = 0.80f; g = 0.90f; b = 0.97f; return true;   // ghost body
+	case 'Q': r = 0.52f; g = 0.64f; b = 0.82f; return true;   // ghost shade
 	case 'v': r = 0.17f; g = 0.08f; b = 0.26f; return true;
 	}
 	return false;

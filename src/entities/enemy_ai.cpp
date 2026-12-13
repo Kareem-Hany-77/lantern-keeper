@@ -21,10 +21,15 @@ static bool SolidAt(float px, float py) {
 }
 
 // ---- light: inside the lit circle -> frozen ----
-static void UpdateFreeze(Enemy &e, float lx, float ly, float lr) {
+static void UpdateFreeze(Enemy &e, const Player &p, float lx, float ly, float lr) {
 	float dx = e.x + e.w / 2 - lx, dy = e.y + e.h / 2 - ly;
-	e.frozen = sqrtf(dx * dx + dy * dy) < lr * FREEZE_FACTOR;
-	e.frozenFrames = e.frozen ? e.frozenFrames + 1 : 0;
+	bool lit = sqrtf(dx * dx + dy * dy) < lr * FREEZE_FACTOR;
+	e.frozenFrames = lit ? e.frozenFrames + 1 : 0;       // only light can dissolve an enemy
+	e.frozen = lit;
+	if (e.type == ENEMY_GHOST) {                          // ghosts also freeze while you face them
+		float side = e.x + e.w / 2 - (p.x + p.w / 2);
+		if (side * p.facing > 0) e.frozen = true;
+	}
 }
 
 // ---- crawler: walks on platforms, turns at edges and walls ----
@@ -72,13 +77,26 @@ static void MoveBat(Enemy &e, const Player &p) {
 	}
 }
 
+// ---- ghost: drifts through walls toward you, but only while your back is turned ----
+static void MoveGhost(Enemy &e, const Player &p) {
+	if (e.frozen) return;
+	float dx = p.x + p.w / 2 - (e.x + e.w / 2);
+	float dy = p.y + p.h / 2 - (e.y + e.h / 2);
+	float dist = sqrtf(dx * dx + dy * dy);
+	if (dist < 1.0f) return;
+	e.x += dx / dist * GHOST_SPEED * speedMul;
+	e.y += dy / dist * GHOST_SPEED * speedMul;
+	e.dir = (dx >= 0) ? 1 : -1;
+}
+
 void EnemiesUpdate(const Player &p, float lx, float ly, float lr) {
 	for (int i = 0; i < gEnemyCount; i++) {
 		Enemy &e = gEnemies[i];
 		e.phase += 0.1f;
-		UpdateFreeze(e, lx, ly, lr);
-		if (e.type == ENEMY_CRAWLER) { MoveCrawlerY(e); MoveCrawlerX(e); }
-		else                         { MoveBat(e, p); }
+		UpdateFreeze(e, p, lx, ly, lr);
+		if (e.type == ENEMY_CRAWLER)    { MoveCrawlerY(e); MoveCrawlerX(e); }
+		else if (e.type == ENEMY_GHOST) { MoveGhost(e, p); }
+		else                            { MoveBat(e, p); }
 	}
 }
 

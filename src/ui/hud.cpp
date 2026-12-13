@@ -9,13 +9,7 @@
 #include "ui.h"
 #include "text.h"
 
-static int tipFrames = 0;                  // how long this run has been going
 static int blinkTick = 0;
-static const int TIP_SHOW = 180;           // controls tip stays 3 seconds...
-static const int TIP_FADE = 60;            // ...then fades out over 1 second
-
-void HudReset()  { tipFrames = 0; }
-void HudUpdate() { tipFrames++; }
 
 static void OilBar() {
 	const float x = WORLD_W - 250, y = WORLD_H - 40, w = 200, h = 16;
@@ -38,37 +32,6 @@ static void OilBar() {
 	DrawText(x + w + 10, y + 1, buf, GLUT_BITMAP_HELVETICA_12);
 }
 
-static void Fade(float a, const char *text, float x, float y) {
-	glEnable(GL_BLEND);
-	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-	glColor4f(0.85f, 0.85f, 0.92f, a);
-	DrawText(x, y, text, GLUT_BITMAP_HELVETICA_12);
-	glDisable(GL_BLEND);
-}
-
-static void ControlsTip() {
-	struct Item { const char *key; const char *what; };
-	static const Item items[4] = { {"ARROWS / A D", "MOVE"}, {"SPACE", "JUMP"}, {"R", "RESTART"}, {"P", "PAUSE"} };
-	void *f = GLUT_BITMAP_HELVETICA_12;
-
-	if (tipFrames >= TIP_SHOW + TIP_FADE) {            // afterwards just a small reminder
-		float w = DrawKeycap(15, 14, "P", 0.55f);
-		Fade(0.55f, "PAUSE", 15 + w + 8, 21);
-		return;
-	}
-	float a = (tipFrames < TIP_SHOW) ? 1.0f : (TIP_SHOW + TIP_FADE - tipFrames) / (float)TIP_FADE;
-	float total = -26;
-	for (int i = 0; i < 4; i++) total += TextWidth(items[i].key, f) + 16 + 8 + TextWidth(items[i].what, f) + 26;
-
-	float x = (WORLD_W - total) / 2, y = 16;
-	DrawRectA(x - 18, y - 9, total + 36, 40, 0, 0, 0, 0.55f * a);
-	for (int i = 0; i < 4; i++) {
-		x += DrawKeycap(x, y, items[i].key, a) + 8;
-		Fade(a, items[i].what, x, y + 7);
-		x += TextWidth(items[i].what, f) + 26;
-	}
-}
-
 void HudDraw(const char *title, const char *subtitle) {
 	blinkTick++;
 	DrawRectA(0, WORLD_H - 54, WORLD_W, 54, 0, 0, 0, 0.55f);        // top bar
@@ -78,5 +41,4 @@ void HudDraw(const char *title, const char *subtitle) {
 	glColor3f(0.72f, 0.72f, 0.80f);
 	DrawText(18, WORLD_H - 48, subtitle, GLUT_BITMAP_HELVETICA_12);
 	OilBar();
-	ControlsTip();
 }

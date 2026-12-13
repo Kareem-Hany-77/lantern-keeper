@@ -59,6 +59,7 @@ Each map is 20 x 15 tiles (40 px each), row 0 is the top of the screen.
 | `o` | oil drop |
 | `c` | crawler (walks, turns at edges) |
 | `b` | bat (flies at you in the dark) |
+| `g` | ghost (drifts through walls, but only while your back is turned) |
 
 Jump limits to keep a level fair: about 2 tiles up (80 px) and a 2-3 tile gap sideways.
 Per-level difficulty (oil burn speed, enemy speed) is in `src/world/level_tuning.cpp`.

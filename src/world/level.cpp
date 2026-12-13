@@ -43,6 +43,7 @@ bool LevelLoad(int level, float &startX, float &startY) {
 			if (ch == 'o') ObjectAddOil(x + TILE / 2, y + TILE / 2);
 			if (ch == 'c') EnemyAdd(ENEMY_CRAWLER, x + 5, y);
 			if (ch == 'b') EnemyAdd(ENEMY_BAT, x + 7, y + 12);
+			if (ch == 'g') EnemyAdd(ENEMY_GHOST, x + 7, y + 5);
 			c++;
 		}
 	}

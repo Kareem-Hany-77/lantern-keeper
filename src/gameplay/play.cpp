@@ -47,7 +47,6 @@ void PlayInit(GameMode mode, int level) {
 	invuln = 0;  runFrames = 0;  dropsGot = 0;  dropsTotal = ObjectsOilCount();
 	paused = won = lost = false;
 	HitFxReset();
-	HudReset();
 	InputReset();
 }
 
@@ -77,7 +76,6 @@ void PlayUpdate() {
 	if (paused || won || lost) return;
 	if (OilEmpty()) { Finish(false); return; }
 	runFrames++;
-	HudUpdate();
 
 	MovePlayer(player);
 	ObjectsUpdate();

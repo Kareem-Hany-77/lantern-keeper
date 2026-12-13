@@ -21,6 +21,11 @@ static void SpawnOil() {
 // Spawns on the side of the room that is far from the player
 static void SpawnEnemy(const Player &pl, int danger) {
 	bool right = pl.x < WORLD_W / 2;
+	int maxGhosts = (danger >= 5) ? 2 : (danger >= 1) ? 1 : 0;       // first ghost after ~20 s, max 2
+	if (EnemiesCount(ENEMY_GHOST) < maxGhosts && Rand(1, 100) <= 50) {
+		EnemyAdd(ENEMY_GHOST, right ? Rand(560, 740) : Rand(20, 220), Rand(180, 420));
+		return;
+	}
 	int batChance = 25 + danger * 8;
 	if (batChance > 65) batChance = 65;
 
@@ -44,10 +49,10 @@ void SpawnerUpdate(const Player &pl, int danger) {
 		oilTimer = 200 + danger * 20;                // oil gets a bit scarcer
 	}
 	if (--enemyTimer <= 0) {
-		int cap = 3 + danger;
+		int cap = 3 + danger / 2;                    // 3 at the start, 7 at the worst
 		if (cap > MAX_ENEMIES - 2) cap = MAX_ENEMIES - 2;
 		if (gEnemyCount < cap) SpawnEnemy(pl, danger);
-		enemyTimer = 300 - danger * 35;              // enemies come faster
-		if (enemyTimer < 80) enemyTimer = 80;
+		enemyTimer = 330 - danger * 20;              // enemies come a bit faster
+		if (enemyTimer < 150) enemyTimer = 150;
 	}
 }
