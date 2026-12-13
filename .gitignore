@@ -6,5 +6,6 @@
 build/
 .vs/
 progress.dat
+settings.dat
 
 release/

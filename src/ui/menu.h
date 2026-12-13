@@ -1,7 +1,7 @@
 #ifndef MENU_H
 #define MENU_H
 
-// ---- main menu (Survival / Levels) ----
+// ---- main menu (Survival / Levels / Settings) ----
 void MenuInit();                    // also sets up the level select
 void MenuDraw();
 void MenuKey(unsigned char key);

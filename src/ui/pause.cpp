@@ -9,20 +9,20 @@
 #include "sound.h"
 
 static ButtonList list;
-static const char *const LABELS[3]    = { "RESUME", "RESTART", "MAIN MENU" };
-static const PanelAction ACTIONS[3]   = { ACT_RESUME, ACT_RESTART, ACT_MENU };
+static const char *const LABELS[4]    = { "RESUME", "RESTART", "SETTINGS", "MAIN MENU" };
+static const PanelAction ACTIONS[4]   = { ACT_RESUME, ACT_RESTART, ACT_SETTINGS, ACT_MENU };
 
 void PauseOpen() {
-	ListInit(list, LABELS, 3, WORLD_W / 2, 395, 240, 44, 14, false);
+	ListInit(list, LABELS, 4, WORLD_W / 2, 425, 240, 44, 14, false);
 }
 
 static void ControlsBox() {
 	static const char *what[4] = { "MOVE", "JUMP", "RESTART", "RESUME" };
 	static const char *keys[4] = { "ARROWS / A D", "SPACE", "R", "P / ESC" };
 	glColor3f(0.55f, 0.55f, 0.62f);
-	DrawText(270, 248, "CONTROLS", GLUT_BITMAP_HELVETICA_12);
+	DrawText(270, 232, "CONTROLS", GLUT_BITMAP_HELVETICA_12);
 	for (int i = 0; i < 4; i++) {
-		float y = 218 - i * 30;
+		float y = 202 - i * 30;
 		glColor3f(0.80f, 0.80f, 0.86f);
 		DrawText(270, y + 7, what[i], GLUT_BITMAP_HELVETICA_12);
 		DrawKeycap(400, y, keys[i]);
@@ -31,9 +31,9 @@ static void ControlsBox() {
 
 void PauseDraw() {
 	DrawRectA(0, 0, WORLD_W, WORLD_H, 0, 0, 0, 0.62f);          // dim the frozen game
-	DrawPanel(230, 100, 340, 400);
+	DrawPanel(230, 84, 340, 446);
 	glColor3f(0.95f, 0.65f, 0.15f);
-	DrawTextCentered(WORLD_W / 2, 455, "PAUSED", GLUT_BITMAP_TIMES_ROMAN_24);
+	DrawTextCentered(WORLD_W / 2, 485, "PAUSED", GLUT_BITMAP_TIMES_ROMAN_24);
 	ListDraw(list);
 	ControlsBox();
 }

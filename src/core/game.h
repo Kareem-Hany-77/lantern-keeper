@@ -17,6 +17,7 @@ void GameSpecialKey(int key, int x, int y);
 void GameSpecialKeyUp(int key, int x, int y);
 void GameMouseClick(int button, int state, int x, int y);
 void GameMouseMove(int x, int y);
+void GameMouseDrag(int x, int y);
 void GameReshape(int w, int h);
 
 void StartGame(GameMode mode, int level);  // switch to PLAYING

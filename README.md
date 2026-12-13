@@ -17,9 +17,15 @@ the oil burns down, the light shrinks, and shadow creatures freeze while inside 
 | SPACE (or UP / W) | Jump |
 | R | Restart |
 | P or ESC | Pause |
+| F11 | Fullscreen on/off |
 | ENTER / mouse | Menus |
 
 In the level select, **U** unlocks every level (for testing).
+
+## Settings
+**SETTINGS** is on the main menu and in the pause panel: music volume, sound-effects volume
+(drag the bars with the mouse, or use LEFT / RIGHT), fullscreen, and a controls reminder.
+Your choices are saved in `settings.dat` next to the exe.
 
 ## Run it
 1. Install **Visual Studio** (Community is fine) with the *Desktop development with C++* workload.
@@ -38,8 +44,9 @@ main.cpp            window + GLUT callbacks only
 build_game.bat      builds everything (new files are picked up automatically)
 include/  lib/      GLUT headers and library
 src/
-  core/       config.h (all constants), game (state machine), input
-  ui/         menu, level_select, pause, results, hud, button_list, ui, text
+  core/       config.h (all constants), game (state machine), input, settings (saved options), window (fullscreen)
+  ui/         menu, level_select, pause, results, settings_panel, hud, button_list, ui, text
+  audio/      sound (what plays when), mixer + output (software mixer, waveOut), wav (loader)
   gameplay/   play (the gameplay screen), oil, progress (saves), survival, spawner
   entities/   player, enemy, enemy_ai
   physics/    movement (gravity, jump, collisions)

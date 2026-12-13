@@ -25,10 +25,12 @@
 #include "results.h"
 #include "input.h"
 #include "sound.h"
+#include "settings_panel.h"
 
 static Player player;
 static int    invuln = 0;            // frames of protection left after a hit
 static bool   paused = false, won = false, lost = false;
+static bool   inSettings = false;    // the settings panel is open over the pause panel
 static float  startX = 60, startY = 40;
 static int    runFrames = 0, dropsGot = 0, dropsTotal = 0;
 
@@ -48,6 +50,7 @@ void PlayInit(GameMode mode, int level) {
 	PlayerInit(player, startX, startY);
 	invuln = 0;  runFrames = 0;  dropsGot = 0;  dropsTotal = ObjectsOilCount();
 	paused = won = lost = false;
+	inSettings = false;
 	HitFxReset();
 	InputReset();
 }
@@ -128,7 +131,7 @@ void PlayDraw() {
 	HitFxDraw();                                          // red flash after a hit
 	HudDraw(title, sub);
 
-	if (paused)            PauseDraw();
+	if (paused)            { PauseDraw();  if (inSettings) SettingsPanelDraw(); }
 	else if (won || lost)  ResultsDraw();
 }
 
@@ -137,9 +140,11 @@ static void Do(PanelAction a) {
 	if (a == ACT_RESTART) PlayInit(gMode, gLevel);
 	if (a == ACT_NEXT)    StartGame(MODE_LEVELS, gLevel + 1);
 	if (a == ACT_MENU)    GoToMenu();
+	if (a == ACT_SETTINGS) { inSettings = true;  SettingsPanelOpen(); }
 }
 
 void PlayKey(unsigned char key) {
+	if (paused && inSettings) { if (SettingsPanelKey(key)) inSettings = false;  return; }
 	if (paused)       { Do(PauseKey(key));   return; }
 	if (won || lost)  { Do(ResultsKey(key)); return; }
 	if (key == 27 || key == 'p' || key == 'P') { paused = true;  PauseOpen(); }
@@ -147,16 +152,19 @@ void PlayKey(unsigned char key) {
 }
 
 void PlaySpecialKey(int key) {
-	if (paused)           Do(PauseSpecialKey(key));
+	if (paused && inSettings) { if (SettingsPanelSpecialKey(key)) inSettings = false; }
+	else if (paused)      Do(PauseSpecialKey(key));
 	else if (won || lost) Do(ResultsSpecialKey(key));
 }
 
 void PlayMouseMove(float wx, float wy) {
-	if (paused)           PauseMouseMove(wx, wy);
+	if (paused && inSettings) SettingsPanelMouseMove(wx, wy);
+	else if (paused)      PauseMouseMove(wx, wy);
 	else if (won || lost) ResultsMouseMove(wx, wy);
 }
 
 void PlayMouseClick(float wx, float wy) {
-	if (paused)           Do(PauseMouseClick(wx, wy));
+	if (paused && inSettings) { if (SettingsPanelMouseClick(wx, wy)) inSettings = false; }
+	else if (paused)      Do(PauseMouseClick(wx, wy));
 	else if (won || lost) Do(ResultsMouseClick(wx, wy));
 }

@@ -38,6 +38,7 @@ void InitGraphics(int argc, char *argv[]) {
 	glutSpecialUpFunc(GameSpecialKeyUp);
 	glutMouseFunc(GameMouseClick);
 	glutPassiveMotionFunc(GameMouseMove);
+	glutMotionFunc(GameMouseDrag);
 	glutTimerFunc(FRAME_MS, OnTimer, 0);
 	glutMainLoop();
 }
