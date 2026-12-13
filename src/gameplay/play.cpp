@@ -9,31 +9,42 @@
 #include "platform.h"
 #include "background.h"
 #include "objects.h"
+#include "door.h"
+#include "level.h"
+#include "level_data.h"
+#include "progress.h"
 #include "enemy.h"
 #include "enemy_ai.h"
 #include "oil.h"
 #include "light.h"
+#include "overlay.h"
 #include "input.h"
 #include "text.h"
 
 static Player player;
-static int    invuln = 0;       // frames of protection left after an enemy hit
+static int    invuln = 0;          // frames of protection left after a hit
+static bool   won = false;         // reached the exit door
+static float  startX = 60, startY = 40;
 
 static float LightX() { return player.x + player.w / 2; }
 static float LightY() { return player.y + player.h * 0.55f; }
 
 void PlayInit(GameMode mode, int level) {
-	PlatformsLoadTest();            // later: LevelLoad(level) / survival room
-	ObjectsLoadTest();
-	EnemiesLoadTest();
+	if (mode == MODE_LEVELS) {
+		LevelLoad(level, startX, startY);
+	} else {                       // survival room (replaced in step F)
+		PlatformsLoadTest();  ObjectsLoadTest();  EnemiesLoadTest();  DoorClear();
+		startX = 60;  startY = 60;
+	}
 	OilInit();
-	PlayerInit(player, 60, 60);     // standing on the floor
+	PlayerInit(player, startX, startY);
 	invuln = 0;
+	won = false;
 	InputReset();
 }
 
 void PlayUpdate() {
-	if (OilEmpty()) return;         // lantern went out: frozen until restart
+	if (won || OilEmpty()) return;      // finished: frozen until the player chooses
 	MovePlayer(player);
 	ObjectsUpdate();
 	int got = ObjectsCollectOil(player);
@@ -42,48 +53,50 @@ void PlayUpdate() {
 
 	EnemiesUpdate(player, LightX(), LightY(), OilLightRadius());
 	if (invuln > 0) invuln--;
-	else if (EnemiesTouchPlayer(player)) {
-		OilAdd(-ENEMY_HIT_OIL);     // a hit costs oil
+	else if (EnemiesTouchPlayer(player)) { OilAdd(-ENEMY_HIT_OIL);  invuln = HIT_INVULN; }
+
+	if (player.y < -60) {               // fell into a pit: lose oil, restart at the start
+		OilAdd(-FALL_OIL);
+		PlayerInit(player, startX, startY);
 		invuln = HIT_INVULN;
+	}
+	if (gMode == MODE_LEVELS && DoorTouched(player)) {
+		won = true;
+		ProgressComplete(gLevel);
 	}
 }
 
 static void DrawHints() {
-	char buf[32];
+	char buf[64];
 	if (gMode == MODE_SURVIVAL) sprintf(buf, "SURVIVAL");
-	else                        sprintf(buf, "LEVEL %d / %d", gLevel, LEVEL_COUNT);
+	else sprintf(buf, "LEVEL %d / %d  -  %s", gLevel, LEVEL_COUNT, LEVEL_NAMES[gLevel - 1]);
 	glColor3f(0.8f, 0.8f, 0.8f);
 	DrawText(15, WORLD_H - 28, buf);
 	glColor3f(0.5f, 0.5f, 0.5f);
-	DrawText(15, WORLD_H - 50, "Arrows/AD move, SPACE jump, R restart, ESC menu",
-	         GLUT_BITMAP_HELVETICA_12);
-	DrawText(15, WORLD_H - 66, "Shadow creatures freeze in your light - they hurt you in the dark",
-	         GLUT_BITMAP_HELVETICA_12);
+	DrawText(15, WORLD_H - 50, "Arrows/AD move, SPACE jump, R restart, ESC menu", GLUT_BITMAP_HELVETICA_12);
 }
 
 void PlayDraw() {
 	BackgroundDraw();
 	PlatformsDraw();
+	DoorDraw();
 	ObjectsDraw();
 	EnemiesDraw();
 	bool blink = invuln > 0 && (invuln / 5) % 2 == 0;     // flicker after a hit
 	if (!blink) PlayerDraw(player);
 
 	LightDraw(LightX(), LightY(), OilLightRadius());      // darkness + light
+	DoorDrawGlow();                                       // exit beacon shines through the dark
 	EnemiesDrawEyes();                                    // eyes glow through the dark
 
 	DrawHints();
 	OilDrawBar();
-
-	if (OilEmpty()) {
-		glColor3f(1.0f, 0.45f, 0.30f);
-		DrawTextCentered(WORLD_W / 2, WORLD_H / 2 + 20, "YOUR LANTERN WENT OUT", GLUT_BITMAP_TIMES_ROMAN_24);
-		glColor3f(0.8f, 0.8f, 0.8f);
-		DrawTextCentered(WORLD_W / 2, WORLD_H / 2 - 15, "R = retry     ESC = menu");
-	}
+	if (won)              OverlayWon(gLevel >= LEVEL_COUNT);
+	else if (OilEmpty())  OverlayLost();
 }
 
 void PlayKey(unsigned char key) {
 	if (key == 27) GoToMenu();
 	if (key == 'r' || key == 'R') PlayInit(gMode, gLevel);
+	if (key == 13 && won && gLevel < LEVEL_COUNT) StartGame(MODE_LEVELS, gLevel + 1);
 }

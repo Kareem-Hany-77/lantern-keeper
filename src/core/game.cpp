@@ -6,6 +6,7 @@
 #include "config.h"
 #include "menu.h"
 #include "play.h"
+#include "progress.h"
 #include "input.h"
 
 GameState gState = STATE_MENU;
@@ -21,6 +22,7 @@ static void ToWorld(int mx, int my, float &wx, float &wy) {
 }
 
 void GameInit() {
+	ProgressLoad();
 	MenuInit();
 }
 

@@ -8,6 +8,9 @@
 #include "config.h"
 #include "ui.h"
 #include "text.h"
+#include "shapes.h"
+#include "progress.h"
+#include "level_data.h"
 
 // ---------- main menu ----------
 static Button menuButtons[2];
@@ -40,7 +43,7 @@ void MenuInit() {
 // ================= MAIN MENU =================
 static void MenuActivate(int i) {
 	if (i == 0) StartGame(MODE_SURVIVAL, 0);
-	else        { levelSel = 0; gState = STATE_LEVEL_SELECT; }
+	else        { levelSel = ProgressHighestUnlocked() - 1; gState = STATE_LEVEL_SELECT; }
 }
 
 void MenuDraw() {
@@ -76,19 +79,53 @@ void MenuMouseClick(float wx, float wy) {
 }
 
 // ================= LEVEL SELECT =================
+static void DrawLevelButton(int i) {
+	const Button &b = levelButtons[i];
+	if (ProgressIsUnlocked(i + 1)) {
+		DrawButton(b, i == levelSel);
+		if (ProgressIsDone(i + 1)) {
+			glColor3f(0.40f, 0.95f, 0.50f);
+			DrawText(b.x + 8, b.y + 8, "DONE", GLUT_BITMAP_HELVETICA_12);
+		}
+		return;
+	}
+	glColor3f(0.09f, 0.09f, 0.12f);                              // locked level
+	DrawRect(b.x, b.y, b.w, b.h);
+	glColor3f(0.35f, 0.35f, 0.42f);
+	DrawTextCentered(b.x + b.w / 2, b.y + b.h / 2 - 5, "LOCKED", GLUT_BITMAP_HELVETICA_12);
+	if (i == levelSel) {
+		glColor3f(0.85f, 0.50f, 0.10f);
+		glBegin(GL_LINE_LOOP);
+			glVertex2f(b.x, b.y);  glVertex2f(b.x + b.w, b.y);
+			glVertex2f(b.x + b.w, b.y + b.h);  glVertex2f(b.x, b.y + b.h);
+		glEnd();
+	}
+}
+
 void LevelSelectDraw() {
 	glColor3f(0.95f, 0.65f, 0.15f);
 	DrawTextCentered(WORLD_W / 2, 500, "SELECT LEVEL", GLUT_BITMAP_TIMES_ROMAN_24);
 
-	for (int i = 0; i < LEVEL_COUNT; i++) DrawButton(levelButtons[i], i == levelSel);
+	for (int i = 0; i < LEVEL_COUNT; i++) DrawLevelButton(i);
+
+	char buf[64];                                                // name of the highlighted level
+	if (ProgressIsUnlocked(levelSel + 1)) sprintf(buf, "%d  -  %s", levelSel + 1, LEVEL_NAMES[levelSel]);
+	else sprintf(buf, "Locked  -  finish level %d first", levelSel);
+	glColor3f(0.90f, 0.90f, 0.90f);
+	DrawTextCentered(WORLD_W / 2, 125, buf);
 
 	glColor3f(0.5f, 0.5f, 0.5f);
-	DrawTextCentered(WORLD_W / 2, 60, "ARROWS + ENTER  or  mouse   |   ESC = back");
+	DrawTextCentered(WORLD_W / 2, 60, "ARROWS + ENTER  or  mouse   |   ESC = back   |   U = unlock all (testing)");
+}
+
+static void StartSelected(int i) {
+	if (ProgressIsUnlocked(i + 1)) StartGame(MODE_LEVELS, i + 1);
 }
 
 void LevelSelectKey(unsigned char key) {
-	if (key == 13) StartGame(MODE_LEVELS, levelSel + 1);
+	if (key == 13) StartSelected(levelSel);
 	if (key == 27) GoToMenu();
+	if (key == 'u' || key == 'U') ProgressUnlockAll();
 }
 
 void LevelSelectSpecialKey(int key) {
@@ -105,5 +142,5 @@ void LevelSelectMouseMove(float wx, float wy) {
 
 void LevelSelectMouseClick(float wx, float wy) {
 	for (int i = 0; i < LEVEL_COUNT; i++)
-		if (PointInButton(levelButtons[i], wx, wy)) StartGame(MODE_LEVELS, i + 1);
+		if (PointInButton(levelButtons[i], wx, wy)) StartSelected(i);
 }

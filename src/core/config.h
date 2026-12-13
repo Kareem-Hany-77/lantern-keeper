@@ -33,5 +33,6 @@ const float BAT_RANGE      = 380.0f;   // bats chase the player inside this dist
 const float FREEZE_FACTOR  = 0.8f;     // enemy freezes when closer than radius * this
 const float ENEMY_HIT_OIL  = 20.0f;    // oil lost per hit
 const int   HIT_INVULN     = 90;       // frames of protection after a hit
+const float FALL_OIL       = 25.0f;    // oil lost when falling into a pit
 
 #endif

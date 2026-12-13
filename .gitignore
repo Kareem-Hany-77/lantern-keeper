@@ -5,3 +5,4 @@
 *.exe
 build/
 .vs/
+progress.dat
