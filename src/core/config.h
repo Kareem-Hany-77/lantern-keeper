@@ -32,9 +32,9 @@ const float BAT_SPEED      = 2.2f;
 const float BAT_RANGE      = 380.0f;   // bats chase the player inside this distance
 const float FREEZE_FACTOR  = 0.6f;     // enemy freezes when closer than radius * this (smaller = they get closer)
 const float ENEMY_HIT_OIL  = 20.0f;    // oil lost per hit (frozen enemies hurt too)
-const float KNOCK_SPEED    = 7.0f;     // sideways push when hit
-const float KNOCK_HOP      = 7.0f;     // little hop when hit
-const int   KNOCK_FRAMES   = 10;       // how long the push lasts
+const float KNOCK_SPEED    = 3.5f;     // sideways push when hit
+const float KNOCK_HOP      = 5.0f;     // little hop when hit
+const int   KNOCK_FRAMES   = 6;        // how long the push lasts
 const int   HIT_INVULN     = 90;       // frames of protection after a hit
 const float FALL_OIL       = 25.0f;    // oil lost when falling into a pit
 const int   DISSOLVE_FRAMES = 240;     // survival: an enemy frozen this long dissolves

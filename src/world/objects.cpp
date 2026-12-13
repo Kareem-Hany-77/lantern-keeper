@@ -52,7 +52,14 @@ static void DrawDrop(float x, float y) {
 	DrawSprite(SPR_OIL_DROP, x - 7, y - 9, 2.0f);       // 14 x 22 px, centred on (x, y)
 }
 
-void ObjectsDraw() {
-	for (int i = 0; i < dropCount; i++)
-		if (drops[i].active) DrawDrop(drops[i].x, drops[i].y + sinf(drops[i].phase) * 3.0f);
+void ObjectsDraw(float lx, float ly, float lr, bool hideInDark) {
+	float seeR = lr * 0.8f;
+	if (seeR < 60.0f) seeR = 60.0f;                         // never impossible, even with a tiny light
+	for (int i = 0; i < dropCount; i++) {
+		if (!drops[i].active) continue;
+		float y = drops[i].y + sinf(drops[i].phase) * 3.0f;
+		float dx = drops[i].x - lx, dy = y - ly;
+		if (hideInDark && dx * dx + dy * dy > seeR * seeR) continue;
+		DrawDrop(drops[i].x, y);
+	}
 }

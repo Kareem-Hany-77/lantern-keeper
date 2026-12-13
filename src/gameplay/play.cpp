@@ -109,7 +109,7 @@ void PlayDraw() {
 	BackgroundDraw();
 	PlatformsDraw();
 	DoorDraw();
-	ObjectsDraw();
+	ObjectsDraw(LightX(), LightY(), OilLightRadius(), gMode == MODE_SURVIVAL);   // survival: oil hides in the dark
 	EnemiesDraw();
 	bool blink = invuln > 0 && (invuln / 5) % 2 == 0;     // flicker after a hit
 	if (!blink) PlayerDraw(player);

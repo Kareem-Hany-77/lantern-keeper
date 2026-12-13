@@ -6,7 +6,7 @@ the oil burns down, the light shrinks, and shadow creatures freeze while inside 
 
 ## Game modes
 - **Survival** - one endless room. Oil drops and enemies keep spawning and the danger rises
-  every 20 seconds. Hold your light on an enemy for 4 seconds to dissolve it. Touching any enemy costs oil, knocks you back and flashes red. Your best time is saved.
+  every 20 seconds. Oil is only visible near your light, so you have to search for it. Hold your light on an enemy for 4 seconds to dissolve it. Touching any enemy costs oil, knocks you back and flashes red. Your best time is saved.
 - **Levels** - 10 hand-made levels. Reach the glowing exit door before the oil runs out.
   Finish with 60% oil for 3 stars (30% for 2). Finishing a level unlocks the next one.
 
@@ -62,6 +62,7 @@ Each map is 20 x 15 tiles (40 px each), row 0 is the top of the screen.
 
 Jump limits to keep a level fair: about 2 tiles up (80 px) and a 2-3 tile gap sideways.
 Per-level difficulty (oil burn speed, enemy speed) is in `src/world/level_tuning.cpp`.
+Every enemy placed next to the route is a real obstacle now: frozen ones still hurt if you touch them.
 The survival room is `ARENA_MAP` at the end of `level_data_b.cpp`.
 
 ## Sprites
