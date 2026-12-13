@@ -8,5 +8,7 @@ void ProgressUnlockAll();             // testing helper (U in the level select)
 bool ProgressIsUnlocked(int level);
 bool ProgressIsDone(int level);
 int  ProgressHighestUnlocked();
+int  ProgressBestSurvival();               // best survival time in seconds
+void ProgressSetBestSurvival(int seconds);
 
 #endif

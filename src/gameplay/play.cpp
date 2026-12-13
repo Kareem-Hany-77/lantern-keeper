@@ -18,6 +18,7 @@
 #include "oil.h"
 #include "light.h"
 #include "overlay.h"
+#include "survival.h"
 #include "input.h"
 #include "text.h"
 
@@ -30,11 +31,13 @@ static float LightX() { return player.x + player.w / 2; }
 static float LightY() { return player.y + player.h * 0.55f; }
 
 void PlayInit(GameMode mode, int level) {
+	OilSetDrainMul(1.0f);           // survival changes these as the danger rises
+	EnemiesSetSpeedMul(1.0f);
 	if (mode == MODE_LEVELS) {
 		LevelLoad(level, startX, startY);
-	} else {                       // survival room (replaced in step F)
-		PlatformsLoadTest();  ObjectsLoadTest();  EnemiesLoadTest();  DoorClear();
-		startX = 60;  startY = 60;
+	} else {
+		LevelLoad(0, startX, startY);   // map 0 = survival arena
+		SurvivalInit();
 	}
 	OilInit();
 	PlayerInit(player, startX, startY);
@@ -44,7 +47,11 @@ void PlayInit(GameMode mode, int level) {
 }
 
 void PlayUpdate() {
-	if (won || OilEmpty()) return;      // finished: frozen until the player chooses
+	if (won) return;
+	if (OilEmpty()) {                   // lantern went out: frozen until the player chooses
+		if (gMode == MODE_SURVIVAL) SurvivalFinish();
+		return;
+	}
 	MovePlayer(player);
 	ObjectsUpdate();
 	int got = ObjectsCollectOil(player);
@@ -60,6 +67,7 @@ void PlayUpdate() {
 		PlayerInit(player, startX, startY);
 		invuln = HIT_INVULN;
 	}
+	if (gMode == MODE_SURVIVAL) SurvivalUpdate(player);
 	if (gMode == MODE_LEVELS && DoorTouched(player)) {
 		won = true;
 		ProgressComplete(gLevel);
@@ -67,11 +75,13 @@ void PlayUpdate() {
 }
 
 static void DrawHints() {
-	char buf[64];
-	if (gMode == MODE_SURVIVAL) sprintf(buf, "SURVIVAL");
-	else sprintf(buf, "LEVEL %d / %d  -  %s", gLevel, LEVEL_COUNT, LEVEL_NAMES[gLevel - 1]);
-	glColor3f(0.8f, 0.8f, 0.8f);
-	DrawText(15, WORLD_H - 28, buf);
+	if (gMode == MODE_SURVIVAL) SurvivalDrawHud();
+	else {
+		char buf[64];
+		sprintf(buf, "LEVEL %d / %d  -  %s", gLevel, LEVEL_COUNT, LEVEL_NAMES[gLevel - 1]);
+		glColor3f(0.8f, 0.8f, 0.8f);
+		DrawText(15, WORLD_H - 28, buf);
+	}
 	glColor3f(0.5f, 0.5f, 0.5f);
 	DrawText(15, WORLD_H - 50, "Arrows/AD move, SPACE jump, R restart, ESC menu", GLUT_BITMAP_HELVETICA_12);
 }
@@ -92,7 +102,10 @@ void PlayDraw() {
 	DrawHints();
 	OilDrawBar();
 	if (won)              OverlayWon(gLevel >= LEVEL_COUNT);
-	else if (OilEmpty())  OverlayLost();
+	else if (OilEmpty()) {
+		if (gMode == MODE_SURVIVAL) OverlaySurvivalEnd(SurvivalSeconds(), ProgressBestSurvival(), SurvivalNewBest());
+		else                        OverlayLost();
+	}
 }
 
 void PlayKey(unsigned char key) {

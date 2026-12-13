@@ -9,16 +9,28 @@ int   gEnemyCount = 0;
 
 void EnemiesClear() { gEnemyCount = 0; }
 
-void EnemyAdd(EnemyType type, float x, float y) {
-	if (gEnemyCount >= MAX_ENEMIES) return;
+int EnemyAdd(EnemyType type, float x, float y) {
+	if (gEnemyCount >= MAX_ENEMIES) return -1;
 	Enemy &e = gEnemies[gEnemyCount++];
 	e.type = type;
 	e.x = x;  e.y = y;
 	e.w = (type == ENEMY_CRAWLER) ? 30.0f : 26.0f;
 	e.h = (type == ENEMY_CRAWLER) ? 22.0f : 16.0f;
 	e.vy = 0;  e.dir = -1;
-	e.onGround = false;  e.frozen = false;
+	e.onGround = false;  e.frozen = false;  e.frozenFrames = 0;
 	e.phase = gEnemyCount * 1.7f;
+	return gEnemyCount - 1;
+}
+
+int EnemiesPurgeFrozen(int frames) {
+	int removed = 0;
+	for (int i = 0; i < gEnemyCount; ) {
+		if (gEnemies[i].frozenFrames >= frames) {
+			gEnemies[i] = gEnemies[gEnemyCount - 1];
+			gEnemyCount--;  removed++;
+		} else i++;
+	}
+	return removed;
 }
 
 void EnemiesLoadTest() {

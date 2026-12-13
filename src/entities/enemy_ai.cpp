@@ -4,6 +4,9 @@
 #include "platform.h"
 #include "config.h"
 
+static float speedMul = 1.0f;
+void EnemiesSetSpeedMul(float m) { speedMul = m; }
+
 static bool Overlaps(const Enemy &e, const Platform &q) {
 	return e.x < q.x + q.w && e.x + e.w > q.x &&
 	       e.y < q.y + q.h && e.y + e.h > q.y;
@@ -21,6 +24,7 @@ static bool SolidAt(float px, float py) {
 static void UpdateFreeze(Enemy &e, float lx, float ly, float lr) {
 	float dx = e.x + e.w / 2 - lx, dy = e.y + e.h / 2 - ly;
 	e.frozen = sqrtf(dx * dx + dy * dy) < lr * FREEZE_FACTOR;
+	e.frozenFrames = e.frozen ? e.frozenFrames + 1 : 0;
 }
 
 // ---- crawler: walks on platforms, turns at edges and walls ----
@@ -42,7 +46,7 @@ static void MoveCrawlerX(Enemy &e) {
 	float probeX = (e.dir > 0) ? e.x + e.w + 2 : e.x - 2;
 	if (!SolidAt(probeX, e.y - 2)) { e.dir = -e.dir; return; }      // edge ahead: turn
 
-	e.x += e.dir * CRAWLER_SPEED;
+	e.x += e.dir * CRAWLER_SPEED * speedMul;
 	for (int i = 0; i < gPlatformCount; i++) {
 		const Platform &q = gPlatforms[i];
 		if (!Overlaps(e, q)) continue;
@@ -60,8 +64,8 @@ static void MoveBat(Enemy &e, const Player &p) {
 	float dy = p.y + p.h / 2 - (e.y + e.h / 2);
 	float dist = sqrtf(dx * dx + dy * dy);
 	if (dist < BAT_RANGE && dist > 1.0f) {
-		e.x += dx / dist * BAT_SPEED;
-		e.y += dy / dist * BAT_SPEED;
+		e.x += dx / dist * BAT_SPEED * speedMul;
+		e.y += dy / dist * BAT_SPEED * speedMul;
 		e.dir = (dx >= 0) ? 1 : -1;
 	} else {
 		e.y += sinf(e.phase) * 0.6f;                                 // idle hover

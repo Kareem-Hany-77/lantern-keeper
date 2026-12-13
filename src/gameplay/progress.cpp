@@ -4,6 +4,7 @@
 
 static int  unlocked = 1;
 static bool done[LEVEL_COUNT + 1];
+static int  bestSurvival = 0;
 static const char *FILE_NAME = "progress.dat";
 
 static void Save() {
@@ -11,6 +12,7 @@ static void Save() {
 	if (!f) return;
 	fprintf(f, "%d", unlocked);
 	for (int i = 1; i <= LEVEL_COUNT; i++) fprintf(f, " %d", done[i] ? 1 : 0);
+	fprintf(f, " %d", bestSurvival);
 	fclose(f);
 }
 
@@ -23,6 +25,8 @@ void ProgressLoad() {
 		int d = 0;
 		if (fscanf(f, "%d", &d) == 1) done[i] = (d != 0);
 	}
+	int b = 0;
+	if (fscanf(f, "%d", &b) == 1 && b > 0) bestSurvival = b;
 	fclose(f);
 }
 
@@ -37,3 +41,5 @@ void ProgressUnlockAll()          { unlocked = LEVEL_COUNT; Save(); }
 bool ProgressIsUnlocked(int l)    { return l >= 1 && l <= unlocked; }
 bool ProgressIsDone(int l)        { return l >= 1 && l <= LEVEL_COUNT && done[l]; }
 int  ProgressHighestUnlocked()    { return unlocked; }
+int  ProgressBestSurvival()       { return bestSurvival; }
+void ProgressSetBestSurvival(int s) { bestSurvival = s; Save(); }

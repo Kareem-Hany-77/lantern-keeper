@@ -15,12 +15,19 @@ static int     dropCount = 0;
 void ObjectsClear() { dropCount = 0; }
 
 void ObjectAddOil(float x, float y) {
-	if (dropCount >= MAX_OIL_DROPS) return;
-	OilDrop &d = drops[dropCount];
+	int slot = -1;
+	for (int i = 0; i < dropCount; i++) if (!drops[i].active) { slot = i; break; }   // reuse collected slots
+	if (slot < 0) { if (dropCount >= MAX_OIL_DROPS) return; slot = dropCount++; }
+	OilDrop &d = drops[slot];
 	d.x = x;  d.y = y;
-	d.phase = dropCount * 1.3f;
+	d.phase = slot * 1.3f;
 	d.active = true;
-	dropCount++;
+}
+
+int ObjectsOilCount() {
+	int n = 0;
+	for (int i = 0; i < dropCount; i++) if (drops[i].active) n++;
+	return n;
 }
 
 void ObjectsLoadTest() {

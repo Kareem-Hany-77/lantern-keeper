@@ -8,6 +8,9 @@
 
 static float oil  = OIL_MAX;
 static int   tick = 0;
+static float drainMul = 1.0f;
+
+void OilSetDrainMul(float m) { drainMul = m; }
 
 void  OilInit()   { oil = OIL_MAX; tick = 0; }
 void  OilAdd(float amount) {          // negative amount = lose oil
@@ -20,7 +23,7 @@ float OilLevel()  { return oil / OIL_MAX; }
 
 void OilUpdate() {
 	tick++;
-	oil -= OIL_DRAIN;
+	oil -= OIL_DRAIN * drainMul;
 	if (oil < 0) oil = 0;
 }
 
