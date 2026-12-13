@@ -2,6 +2,7 @@
 #include "platform.h"
 #include "input.h"
 #include "config.h"
+#include "sound.h"
 
 static bool Overlaps(const Player &p, const Platform &q) {
 	return p.x < q.x + q.w && p.x + p.w > q.x &&
@@ -15,6 +16,7 @@ static void ReadInput(Player &p) {
 	if (InputJump() && p.onGround) {
 		p.vy = JUMP_SPEED;
 		p.onGround = false;
+		SoundPlay(SFX_JUMP);
 	}
 	if (p.knockFrames > 0) { p.vx = p.knockVx;  p.knockFrames--; }   // hit: pushed back
 }

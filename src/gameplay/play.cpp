@@ -24,6 +24,7 @@
 #include "pause.h"
 #include "results.h"
 #include "input.h"
+#include "sound.h"
 
 static Player player;
 static int    invuln = 0;            // frames of protection left after a hit
@@ -35,6 +36,7 @@ static float LightX() { return player.x + player.w / 2; }
 static float LightY() { return player.y + player.h * 0.55f; }
 
 void PlayInit(GameMode mode, int level) {
+	SoundMusicMood(MOOD_NORMAL);     // a fresh run: the music back to where it was
 	LevelTuningApply(mode, level);   // per-level oil drain + enemy speed
 	if (mode == MODE_LEVELS) {
 		LevelLoad(level, startX, startY);
@@ -69,6 +71,9 @@ static void Finish(bool reachedDoor) {
 		r.kind = RESULT_LOST;
 	}
 	won = reachedDoor;  lost = !reachedDoor;
+	SoundMusicMood(reachedDoor ? MOOD_LIFTED : MOOD_SINKING);   // the music opens, or it sinks
+	if (reachedDoor) SoundPlay(SFX_LEVEL_WIN);
+	else             SoundPlay(SFX_LANTERN_OUT);     // the flame dies as the panel opens
 	ResultsOpen(r);
 }
 
@@ -80,7 +85,7 @@ void PlayUpdate() {
 	MovePlayer(player);
 	ObjectsUpdate();
 	int got = ObjectsCollectOil(player);
-	if (got > 0) { OilAdd(got * OIL_PICKUP);  dropsGot += got; }
+	if (got > 0) { OilAdd(got * OIL_PICKUP);  dropsGot += got;  SoundPlay(SFX_OIL_PICKUP); }
 	OilUpdate();
 
 	EnemiesUpdate(player, LightX(), LightY(), OilLightRadius());
@@ -89,6 +94,7 @@ void PlayUpdate() {
 		int hit = EnemyTouchingPlayer(player);
 		if (hit >= 0) {
 			OilAdd(-ENEMY_HIT_OIL);  invuln = HIT_INVULN;
+			SoundPlay(SFX_ENEMY_HIT);
 			HitFxTrigger(player, gEnemies[hit].x + gEnemies[hit].w / 2);
 		}
 	}

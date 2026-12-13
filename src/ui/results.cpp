@@ -7,6 +7,7 @@
 #include "config.h"
 #include "shapes.h"
 #include "text.h"
+#include "sound.h"
 
 static ResultInfo info;
 static ButtonList list;
@@ -84,15 +85,15 @@ void ResultsDraw() {
 }
 
 PanelAction ResultsKey(unsigned char key) {
-	if (key == 13) return acts[list.sel];
+	if (key == 13) { SoundPlay(SFX_CLICK);  return acts[list.sel]; }
 	if (key == 'r' || key == 'R') return ACT_RESTART;
 	if (key == 27) return ACT_MENU;
 	return ACT_NONE;
 }
 
 PanelAction ResultsSpecialKey(int key) {
-	if (key == GLUT_KEY_LEFT)  ListStep(list, -1);
-	if (key == GLUT_KEY_RIGHT) ListStep(list, +1);
+	if (key == GLUT_KEY_LEFT)  { ListStep(list, -1);  SoundPlay(SFX_CLICK); }
+	if (key == GLUT_KEY_RIGHT) { ListStep(list, +1);  SoundPlay(SFX_CLICK); }
 	return ACT_NONE;
 }
 
@@ -100,5 +101,6 @@ void ResultsMouseMove(float wx, float wy) { ListHover(list, wx, wy); }
 
 PanelAction ResultsMouseClick(float wx, float wy) {
 	int i = ListClick(list, wx, wy);
+	if (i >= 0) SoundPlay(SFX_CLICK);
 	return (i >= 0) ? acts[i] : ACT_NONE;
 }

@@ -1,0 +1,156 @@
+LANTERN KEEPER - SOUND FILES, ORIGINS AND LICENCES
+Prepared 13 December 2026 (expressive pass)
+======================================================================
+
+Everything in assets/sounds can be shipped with the game. None of it needs
+attribution, all of it can be modified, and all of it is fine for commercial
+use. The music credit below is optional but nice in a student submission.
+
+
+1. MUSIC
+----------------------------------------------------------------------
+Files:  assets/sounds/music_lantern_theme.wav    29.47 s, loops
+        assets/sounds/music_survival.wav         25.84 s, loops
+
+Title:   "What Lurks (Loopable)" by ImATaco
+Source:  https://freesound.org/people/ImATaco/sounds/611261/
+Licence: CC0 1.0 Universal (public domain dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+         (checked on the Freesound page on 13 Dec 2026)
+
+This is the same track Rama picked on 7 Dec (sample B). The file downloaded
+here is the Freesound HQ preview MP3, 44.1 kHz stereo, 34.87 s.
+
+What was done to it:
+  - decoded to 44.1 kHz stereo PCM
+  - cut to a whole number of the track's own beats, measured from its onset
+    pattern: the theme loop is 27 beats at 1.091 s (55 bpm), the survival loop
+    is 28 beats at 0.923 s (65 bpm)
+  - the tail of the last beat is cross-faded over the head, so the end folds
+    back into the start with no seam
+  - one static gain to -20 LUFS (no compression, no EQ, no limiting), which
+    leaves room for the effects on top
+  - survival version: the same piece at 1.18x tempo (ffmpeg atempo, pitch
+    unchanged), then cut and faded the same way
+
+Optional credit line:
+  Music: "What Lurks (Loopable)" by ImATaco (Freesound, CC0)
+
+
+2. SOUND EFFECTS
+----------------------------------------------------------------------
+Files:  assets/sounds/sfx_jump.wav                        0.26 s  peak  -4.0 dBFS
+        assets/sounds/sfx_oil_pickup.wav                  0.42 s  peak  -5.0 dBFS
+        assets/sounds/sfx_enemy_hit.wav                   0.44 s  peak  -3.0 dBFS
+        assets/sounds/sfx_lantern_out.wav                 1.75 s  peak  -3.5 dBFS  (used: loss A)
+        assets/sounds/sfx_lantern_out_fall_alt.wav        1.85 s  peak  -3.5 dBFS  (loss B)
+        assets/sounds/sfx_lantern_out_falling_third.wav   1.50 s  peak  -4.0 dBFS  (loss C)
+        assets/sounds/sfx_lantern_out_gameover_sting.wav  2.00 s  peak  -3.5 dBFS  (loss D)
+        assets/sounds/sfx_lantern_out_lamp_mourning.wav   2.00 s  peak  -3.5 dBFS  (loss E)
+        assets/sounds/sfx_level_win.wav                   2.70 s  peak  -3.5 dBFS
+        assets/sounds/sfx_click.wav                       0.10 s  peak  -8.0 dBFS
+        assets/sounds/sfx_player_death_breath_body.wav          1.25 s  peak  -3.5 dBFS  (loss F)
+        assets/sounds/sfx_player_death_breath_body_lantern.wav  1.55 s  peak  -3.5 dBFS  (loss G)
+        assets/sounds/sfx_player_death_breath_soft.wav          1.20 s  peak  -7.0 dBFS  (loss H)
+        assets/sounds/sfx_player_death_fall_heavy.wav           1.50 s  peak  -3.0 dBFS  (loss I, used)
+        assets/sounds/sfx_player_death_fall_short.wav           1.05 s  peak  -3.5 dBFS  (loss J)
+
+Origin:  made for this project on 13 Dec 2026 by synthesis (sine partials,
+         filtered noise, short delay-based reverb). No sample library, no
+         recordings, nothing third-party.
+Licence: original work, dedicated CC0 1.0 - free to use, change and ship.
+Format:  44.1 kHz, 16-bit mono PCM.
+
+The five loss variants, all in the same warm palette, all free to ship:
+  A  sfx_lantern_out.wav                 the lamp fighting to stay lit, then out
+  B  sfx_lantern_out_fall_alt.wav        the player going down: body thud, the
+                                         lamp ringing on stone, a last sigh
+  C  sfx_lantern_out_falling_third.wav   a short falling figure, A4 down to F#4
+                                         on struck glass, 1.5 s
+  D  sfx_lantern_out_gameover_sting.wav  two low notes (D3 down to A2) under a
+                                         dying noise swell, 2.0 s
+  E  sfx_lantern_out_lamp_mourning.wav   the snuff of A with a low organ tone
+                                         sinking A2 to F2 underneath, 2.0 s
+The three player-death variants are the person dying, not the lamp going out:
+a breath above the body, the body landing 150-250 ms after the breath stops, a
+low body with cloth and a small stone reflection. No music, no tone.
+  F  sfx_player_death_breath_body.wav          breath cut off at 0.23 s, body at 0.42 s
+  G  sfx_player_death_breath_body_lantern.wav  the same, then the lamp lands at 0.62 s
+                                               and rings (1170/1745/2390/3320 Hz)
+  H  sfx_player_death_breath_soft.wav          a failing breath, a soft collapse, no
+                                               ring, no bright stone, 3.5 dB quieter
+  I  sfx_player_death_fall_heavy.wav           the fall made physical: the breath
+                                               cut at 0.16 s, a rush of air and
+                                               cloth as the body drops, the impact
+                                               at 0.38 s (108 -> 26 Hz, saturated,
+                                               with cloth and a stone reflection),
+                                               a second contact at 0.52 s, a last
+                                               rustle at 0.66 s, then stillness
+                                               (the one the game uses)
+  J  sfx_player_death_fall_short.wav           the same shape in 1.05 s: breath at
+                                               0.12, drop, impact at 0.31, one
+                                               settle at 0.43
+
+To use a different one, change the one entry in SFX_FILES in
+src/audio/sound.cpp, line 11, which currently names
+sfx_player_death_fall_heavy.wav, to the file you want. Nothing else in the code
+changes.
+
+How each one is built, if a sound ever needs re-tuning:
+  jump        cloth: noise 480-1500 Hz sweeping up to 1750 Hz, soft 14 ms
+              attack; wood: a 320 Hz knock with two inharmonic partials at
+              2.7x and 4.8x plus a 4 ms click
+  oil_pickup  a drop rising 780 -> 1780 Hz, then four glass sparkles at
+              2.15, 2.7, 3.45 and 4.3 kHz, each a step higher than the last
+  enemy_hit   a caught breath (noise 700-1600 Hz sweeping to 1900 Hz, 170 ms)
+              over a 102 -> 44 Hz body thump, soft-saturated, with a 172 Hz
+              ribcage knock and a cloth rustle
+  lantern_out two surges (peaks at 0.18 s and 0.62 s), a sputter of gated
+              noise around 0.9-1.15 s, a low tone sliding 198 -> 70 Hz, a
+              breath falling away underneath, and a snuff at 1.20 s
+  _fall_alt   a body thud (88 -> 36 Hz), cloth, the lamp ringing on stone
+              (1160 / 1745 / 2430 Hz), a last sigh, the wick hiss dying and a
+              low sag
+  level_win   F4, A4, C5, F5 rising at 0, 0.14, 0.28, 0.44 s, then the chord
+              opens on F5 + A5 + C6 over a low F3 and a bright noise swell
+              (the light coming back), decaying over about 2 s
+  click       a 640 Hz wooden tap with a 4 ms noise click, very short
+
+The generator scripts are in the delivery folder (04-scripts), so any of this
+can be re-rendered with different numbers.
+
+
+3. WHAT PLAYS WHERE
+----------------------------------------------------------------------
+  jump          the moment the player leaves the ground
+  oil_pickup    the moment one or more oil drops are collected
+  enemy_hit     every time an enemy touches the player (20% oil lost)
+  lantern_out   the oil reaches zero: level lost, or the end of a survival run
+  level_win     the player touches the exit door
+  click         menu / level select / pause / results: moving the highlight
+                with the arrow keys, and confirming a button (key or mouse)
+  music theme   menu, level select and every level
+  music surv    survival mode only
+
+
+4. THE MUSIC UNDER A RESULT
+----------------------------------------------------------------------
+The music is not left alone when a run ends. The mixer has a gain and a tone
+control per voice, both eased over about half a second, and the game uses them:
+  a loss   the music sinks to 55% gain and is darkened (a one-pole tilt at about
+           1.4 kHz, 75% of the high part removed). Measured on the demo: 6 dB
+           quieter and 5 dB darker, with the low end left where it was, so it
+           reads as the room going quiet rather than a volume slider.
+  a win    the music lifts to 105% and opens (35% of the high part added back
+           above the tilt point). Measured: 3 dB brighter, level unchanged.
+  normal   a new run, or back to the menu, eases both back to where they were.
+Nothing in the audio files changes for this; it is all in src/audio/mixer.cpp
+and src/audio/sound.cpp (SoundMusicMood).
+
+
+5. PLAYBACK
+----------------------------------------------------------------------
+No PlaySound, no MCI, no third-party audio library. src/audio is a small
+software mixer that mixes the music and the effects and feeds waveOut from
+winmm.lib, which is part of Windows itself. That is what allows the music and
+the effects to play at the same time, each with its own gain.

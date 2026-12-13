@@ -7,6 +7,7 @@
 #include "config.h"
 #include "ui.h"
 #include "text.h"
+#include "sound.h"
 
 static Button menuButtons[2];
 static int menuSel = 0;
@@ -23,6 +24,7 @@ void MenuInit() {
 }
 
 static void MenuActivate(int i) {
+	SoundPlay(SFX_CLICK);
 	if (i == 0) StartGame(MODE_SURVIVAL, 0);
 	else        LevelSelectOpen();
 }
@@ -45,7 +47,7 @@ void MenuKey(unsigned char key) {
 }
 
 void MenuSpecialKey(int key) {
-	if (key == GLUT_KEY_UP || key == GLUT_KEY_DOWN) menuSel = (menuSel + 1) % 2;
+	if (key == GLUT_KEY_UP || key == GLUT_KEY_DOWN) { menuSel = (menuSel + 1) % 2;  SoundPlay(SFX_CLICK); }
 }
 
 void MenuMouseMove(float wx, float wy) {

@@ -8,6 +8,7 @@
 #include "play.h"
 #include "progress.h"
 #include "input.h"
+#include "sound.h"
 
 GameState gState = STATE_MENU;
 GameMode  gMode  = MODE_SURVIVAL;
@@ -25,16 +26,21 @@ void GameInit() {
 	InputInit();
 	ProgressLoad();
 	MenuInit();
+	SoundInit();
+	SoundMusic(MUSIC_THEME);            // the cave theme plays under the menu
 }
 
 void StartGame(GameMode mode, int level) {
 	gMode = mode;
 	gLevel = level;
+	SoundMusic(mode == MODE_SURVIVAL ? MUSIC_SURVIVAL : MUSIC_THEME);
 	PlayInit(mode, level);
 	gState = STATE_PLAYING;
 }
 
 void GoToMenu() {
+	SoundMusic(MUSIC_THEME);
+	SoundMusicMood(MOOD_NORMAL);        // leaving a results panel puts the music back
 	gState = STATE_MENU;
 }
 

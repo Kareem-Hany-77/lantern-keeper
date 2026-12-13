@@ -10,6 +10,7 @@
 #include "shapes.h"
 #include "progress.h"
 #include "level_data.h"
+#include "sound.h"
 
 static Button levelButtons[LEVEL_COUNT];
 static char   levelLabels[LEVEL_COUNT][4];
@@ -72,7 +73,9 @@ void LevelSelectDraw() {
 }
 
 static void StartSelected(int i) {
-	if (ProgressIsUnlocked(i + 1)) StartGame(MODE_LEVELS, i + 1);
+	if (!ProgressIsUnlocked(i + 1)) return;
+	SoundPlay(SFX_CLICK);
+	StartGame(MODE_LEVELS, i + 1);
 }
 
 void LevelSelectKey(unsigned char key) {
@@ -82,10 +85,12 @@ void LevelSelectKey(unsigned char key) {
 }
 
 void LevelSelectSpecialKey(int key) {
+	int before = levelSel;
 	if (key == GLUT_KEY_RIGHT && levelSel % COLS < COLS - 1) levelSel++;
 	if (key == GLUT_KEY_LEFT  && levelSel % COLS > 0)        levelSel--;
 	if (key == GLUT_KEY_DOWN  && levelSel + COLS < LEVEL_COUNT) levelSel += COLS;
 	if (key == GLUT_KEY_UP    && levelSel - COLS >= 0)          levelSel -= COLS;
+	if (levelSel != before) SoundPlay(SFX_CLICK);
 }
 
 void LevelSelectMouseMove(float wx, float wy) {
