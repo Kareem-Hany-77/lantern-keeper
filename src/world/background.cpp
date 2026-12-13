@@ -3,6 +3,7 @@
 #include "background.h"
 #include "config.h"
 #include "shapes.h"
+#include "texture.h"
 
 static const int TILE = 40;
 
@@ -36,7 +37,25 @@ static void DrawStalactites() {
 	}
 }
 
+// The cave picture (assets/cave_bg.tga) stretched over the whole screen
+static unsigned int bgTex = 0;
+static bool bgTried = false;
+
+static void DrawPicture() {
+	glColor3f(1, 1, 1);
+	TextureOn(bgTex);
+	glBegin(GL_QUADS);
+		glTexCoord2f(0, 0);  glVertex2f(0,       0);
+		glTexCoord2f(1, 0);  glVertex2f(WORLD_W, 0);
+		glTexCoord2f(1, 1);  glVertex2f(WORLD_W, WORLD_H);
+		glTexCoord2f(0, 1);  glVertex2f(0,       WORLD_H);
+	glEnd();
+	TextureOff();
+}
+
 void BackgroundDraw() {
-	DrawWallTiles();
+	if (!bgTried) { bgTried = true;  bgTex = TextureLoad("assets/cave_bg.tga", false); }
+	if (bgTex) { DrawPicture();  return; }
+	DrawWallTiles();                 // picture missing: the old stone tiles
 	DrawStalactites();
 }

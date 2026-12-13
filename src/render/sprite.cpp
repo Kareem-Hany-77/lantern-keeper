@@ -6,16 +6,37 @@
 // Colour of one pixel character. Returns false for transparent pixels.
 static bool Palette(char c, float &r, float &g, float &b) {
 	switch (c) {
-	case 'h': r = 0.42f; g = 0.26f; b = 0.14f; return true;
-	case 's': r = 0.95f; g = 0.78f; b = 0.62f; return true;
-	case 'e': r = 0.12f; g = 0.08f; b = 0.10f; return true;
-	case 'p': r = 0.58f; g = 0.36f; b = 0.82f; return true;
-	case 'q': r = 0.40f; g = 0.24f; b = 0.60f; return true;
-	case 'b': r = 0.20f; g = 0.14f; b = 0.18f; return true;
-	case 'y': r = 1.00f; g = 0.85f; b = 0.15f; return true;
-	case 'w': r = 1.00f; g = 0.98f; b = 0.70f; return true;
-	case 'm': r = 0.50f; g = 0.50f; b = 0.56f; return true;
-	case 'n': r = 0.30f; g = 0.22f; b = 0.40f; return true;   // trousers
+	// player (see sprite_player.cpp)
+	case 'X': r = 0.09f; g = 0.05f; b = 0.13f; return true;
+	case 'h': r = 0.41f; g = 0.24f; b = 0.13f; return true;
+	case 'H': r = 0.27f; g = 0.16f; b = 0.09f; return true;
+	case 'j': r = 0.69f; g = 0.45f; b = 0.25f; return true;
+	case 's': r = 0.94f; g = 0.75f; b = 0.59f; return true;
+	case 'S': r = 0.78f; g = 0.55f; b = 0.44f; return true;
+	case 'L': r = 1.00f; g = 0.87f; b = 0.67f; return true;
+	case 'e': r = 0.11f; g = 0.07f; b = 0.12f; return true;
+	case 'W': r = 0.98f; g = 0.96f; b = 0.94f; return true;
+	case 'p': r = 0.52f; g = 0.34f; b = 0.80f; return true;
+	case 'P': r = 0.35f; g = 0.23f; b = 0.60f; return true;
+	case 'u': r = 0.77f; g = 0.56f; b = 0.89f; return true;
+	case 'r': r = 0.91f; g = 0.47f; b = 0.16f; return true;
+	case 'R': r = 0.66f; g = 0.31f; b = 0.12f; return true;
+	case 'g': r = 1.00f; g = 0.69f; b = 0.33f; return true;
+	case 'l': r = 0.48f; g = 0.31f; b = 0.16f; return true;
+	case 't': r = 0.69f; g = 0.47f; b = 0.27f; return true;
+	case 'a': r = 0.33f; g = 0.21f; b = 0.12f; return true;
+	case 'y': r = 1.00f; g = 0.87f; b = 0.33f; return true;
+	case 'n': r = 0.31f; g = 0.23f; b = 0.47f; return true;
+	case 'N': r = 0.20f; g = 0.15f; b = 0.34f; return true;
+	case 'b': r = 0.29f; g = 0.19f; b = 0.14f; return true;
+	case 'B': r = 0.18f; g = 0.12f; b = 0.10f; return true;
+	case 'c': r = 0.49f; g = 0.35f; b = 0.22f; return true;
+	case 'm': r = 0.51f; g = 0.51f; b = 0.56f; return true;
+	case 'M': r = 0.27f; g = 0.27f; b = 0.33f; return true;
+	case 'f': r = 1.00f; g = 0.81f; b = 0.25f; return true;
+	case 'F': r = 1.00f; g = 0.49f; b = 0.09f; return true;
+	case 'w': r = 1.00f; g = 0.98f; b = 0.82f; return true;
+	// enemies + oil drop
 	case 'k': r = 0.09f; g = 0.03f; b = 0.14f; return true;
 	case 'o': r = 1.00f; g = 0.55f; b = 0.10f; return true;
 	case 'O': r = 1.00f; g = 0.88f; b = 0.55f; return true;

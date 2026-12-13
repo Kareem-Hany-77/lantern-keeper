@@ -11,10 +11,10 @@ void PlayerInit(Player &p, float x, float y) {
 	p.knockVx = 0;  p.knockFrames = 0;
 }
 
-// Pixel-art explorer: jump pose in the air, two walking poses on the ground
+// Explorer sprite (28 x 40, drawn 1:1): jump pose in the air, a two-step walk cycle on the ground
 void PlayerDraw(const Player &p) {
 	const Sprite *s = &SPR_PLAYER_IDLE;
-	if (!p.onGround)                                   s = &SPR_PLAYER_JUMP;
-	else if (p.vx != 0 && ((int)(p.x / 12)) % 2 == 1)  s = &SPR_PLAYER_WALK;
-	DrawSprite(*s, p.x, p.y, 2.0f, p.facing < 0);
+	if (!p.onGround)      s = &SPR_PLAYER_JUMP;
+	else if (p.vx != 0)   s = (((int)(p.x / 10)) % 2 == 0) ? &SPR_PLAYER_WALK : &SPR_PLAYER_WALK2;
+	DrawSprite(*s, p.x, p.y, 1.0f, p.facing < 0);
 }

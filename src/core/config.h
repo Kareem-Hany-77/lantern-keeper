@@ -28,7 +28,7 @@ const float LIGHT_MAX_R  = 260.0f;   // light radius when full
 
 // ---- enemies ----
 const float CRAWLER_SPEED  = 1.8f;
-const float BAT_SPEED      = 2.2f;
+const float BAT_SPEED      = 1.8f;
 const float BAT_RANGE      = 380.0f;   // bats chase the player inside this distance
 const float FREEZE_FACTOR  = 0.6f;     // enemy freezes when closer than radius * this (smaller = they get closer)
 const float ENEMY_HIT_OIL  = 20.0f;    // oil lost per hit (frozen enemies hurt too)

@@ -1,7 +1,7 @@
 #ifndef BACKGROUND_H
 #define BACKGROUND_H
 
-// Dark cave wall (stone tiles) + stalactites on the ceiling
+// The cave picture behind everything (falls back to stone tiles + stalactites)
 void BackgroundDraw();
 
 #endif

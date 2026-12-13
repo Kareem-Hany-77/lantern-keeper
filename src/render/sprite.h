@@ -7,7 +7,7 @@ struct Sprite {
 	const char *const *rows;
 };
 
-extern const Sprite SPR_PLAYER_IDLE, SPR_PLAYER_WALK, SPR_PLAYER_JUMP;
+extern const Sprite SPR_PLAYER_IDLE, SPR_PLAYER_WALK, SPR_PLAYER_WALK2, SPR_PLAYER_JUMP;
 extern const Sprite SPR_CRAWLER_A, SPR_CRAWLER_B, SPR_BAT_UP, SPR_BAT_DOWN, SPR_OIL_DROP;
 
 // (x, y) = bottom-left corner. scale = screen pixels per sprite pixel.

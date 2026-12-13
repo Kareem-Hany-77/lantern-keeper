@@ -66,8 +66,9 @@ Every enemy placed next to the route is a real obstacle now: frozen ones still h
 The survival room is `ARENA_MAP` at the end of `level_data_b.cpp`.
 
 ## Sprites
-Characters are pixel art stored as text rows in `src/render/sprite_player.cpp` and
-`sprite_enemy.cpp` (one character = one pixel, colours in `sprite.cpp`). No image files needed.
+Characters are pixel art stored as text rows in `src/render/sprite_player.cpp`,
+`sprite_player_walk.cpp` and `sprite_enemy.cpp` (one character = one pixel, colours in `sprite.cpp`). The cave background (`assets/cave_bg.tga`) and platform rock (`assets/rock.tga`) are
+pictures loaded at start (keep the `assets/` folder next to the exe; if they are missing the game falls back to plain shapes).
 
 ## Tuning numbers
 All in `src/core/config.h`: gravity, jump, speeds, oil drain and pickup, light radius,
