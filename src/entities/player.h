@@ -7,6 +7,8 @@ struct Player {
 	float vx, vy;
 	bool  onGround;
 	int   facing;      // +1 right, -1 left
+	float knockVx;     // push after being hit
+	int   knockFrames; // frames of push left
 };
 
 void PlayerInit(Player &p, float x, float y);

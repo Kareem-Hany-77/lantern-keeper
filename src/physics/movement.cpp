@@ -16,6 +16,7 @@ static void ReadInput(Player &p) {
 		p.vy = JUMP_SPEED;
 		p.onGround = false;
 	}
+	if (p.knockFrames > 0) { p.vx = p.knockVx;  p.knockFrames--; }   // hit: pushed back
 }
 
 static void MoveX(Player &p) {

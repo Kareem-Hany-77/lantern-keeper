@@ -7,7 +7,7 @@
 
 static int oilTimer = 0, enemyTimer = 0;
 static const float FLOOR_Y = 40.0f;                  // top of the arena floor
-static const int   MAX_DROPS_ON_MAP = 4;
+static const int   MAX_DROPS_ON_MAP = 3;
 
 static int Rand(int a, int b) { return a + rand() % (b - a + 1); }
 
@@ -33,15 +33,15 @@ static void SpawnEnemy(const Player &pl, int danger) {
 }
 
 void SpawnerInit() {
-	oilTimer = 300;
+	oilTimer = 420;
 	enemyTimer = 480;                                // first enemy after ~8 seconds
-	for (int i = 0; i < 3; i++) SpawnOil();
+	for (int i = 0; i < 2; i++) SpawnOil();
 }
 
 void SpawnerUpdate(const Player &pl, int danger) {
 	if (--oilTimer <= 0) {
 		SpawnOil();
-		oilTimer = 300 + danger * 45;                // oil gets scarcer
+		oilTimer = 420 + danger * 45;                // oil gets scarcer
 	}
 	if (--enemyTimer <= 0) {
 		int cap = 3 + danger;

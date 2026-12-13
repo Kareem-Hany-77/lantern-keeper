@@ -15,6 +15,7 @@ static bool Palette(char c, float &r, float &g, float &b) {
 	case 'y': r = 1.00f; g = 0.85f; b = 0.15f; return true;
 	case 'w': r = 1.00f; g = 0.98f; b = 0.70f; return true;
 	case 'm': r = 0.50f; g = 0.50f; b = 0.56f; return true;
+	case 'n': r = 0.30f; g = 0.22f; b = 0.40f; return true;   // trousers
 	case 'k': r = 0.09f; g = 0.03f; b = 0.14f; return true;
 	case 'o': r = 1.00f; g = 0.55f; b = 0.10f; return true;
 	case 'O': r = 1.00f; g = 0.88f; b = 0.55f; return true;

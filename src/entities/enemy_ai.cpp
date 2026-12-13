@@ -82,12 +82,11 @@ void EnemiesUpdate(const Player &p, float lx, float ly, float lr) {
 	}
 }
 
-bool EnemiesTouchPlayer(const Player &p) {
+int EnemyTouchingPlayer(const Player &p) {
 	for (int i = 0; i < gEnemyCount; i++) {
 		const Enemy &e = gEnemies[i];
-		if (e.frozen) continue;                                      // frozen enemies are harmless
 		if (p.x < e.x + e.w && p.x + p.w > e.x &&
-		    p.y < e.y + e.h && p.y + p.h > e.y) return true;
+		    p.y < e.y + e.h && p.y + p.h > e.y) return i;
 	}
-	return false;
+	return -1;
 }

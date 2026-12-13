@@ -8,6 +8,7 @@ void PlayerInit(Player &p, float x, float y) {
 	p.vx = 0;  p.vy = 0;
 	p.onGround = false;
 	p.facing = 1;
+	p.knockVx = 0;  p.knockFrames = 0;
 }
 
 // Pixel-art explorer: jump pose in the air, two walking poses on the ground

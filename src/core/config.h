@@ -21,17 +21,20 @@ const float PLAYER_HEIGHT = 40.0f;
 
 // ---- oil + light ----
 const float OIL_MAX      = 100.0f;
-const float OIL_DRAIN    = 0.025f;   // per frame (~66 s from full to empty)
-const float OIL_PICKUP   = 25.0f;    // oil gained per drop
+const float OIL_DRAIN    = 0.055f;   // per frame (~30 s from full to empty)
+const float OIL_PICKUP   = 20.0f;    // oil gained per drop
 const float LIGHT_MIN_R  = 45.0f;    // light radius when almost empty
 const float LIGHT_MAX_R  = 260.0f;   // light radius when full
 
 // ---- enemies ----
-const float CRAWLER_SPEED  = 1.2f;
-const float BAT_SPEED      = 1.5f;
+const float CRAWLER_SPEED  = 1.8f;
+const float BAT_SPEED      = 2.2f;
 const float BAT_RANGE      = 380.0f;   // bats chase the player inside this distance
-const float FREEZE_FACTOR  = 0.8f;     // enemy freezes when closer than radius * this
-const float ENEMY_HIT_OIL  = 20.0f;    // oil lost per hit
+const float FREEZE_FACTOR  = 0.6f;     // enemy freezes when closer than radius * this (smaller = they get closer)
+const float ENEMY_HIT_OIL  = 20.0f;    // oil lost per hit (frozen enemies hurt too)
+const float KNOCK_SPEED    = 7.0f;     // sideways push when hit
+const float KNOCK_HOP      = 7.0f;     // little hop when hit
+const int   KNOCK_FRAMES   = 10;       // how long the push lasts
 const int   HIT_INVULN     = 90;       // frames of protection after a hit
 const float FALL_OIL       = 25.0f;    // oil lost when falling into a pit
 const int   DISSOLVE_FRAMES = 240;     // survival: an enemy frozen this long dissolves

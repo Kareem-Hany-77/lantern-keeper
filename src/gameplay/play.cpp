@@ -17,6 +17,7 @@
 #include "enemy.h"
 #include "enemy_ai.h"
 #include "oil.h"
+#include "hit_fx.h"
 #include "light.h"
 #include "survival.h"
 #include "hud.h"
@@ -45,6 +46,7 @@ void PlayInit(GameMode mode, int level) {
 	PlayerInit(player, startX, startY);
 	invuln = 0;  runFrames = 0;  dropsGot = 0;  dropsTotal = ObjectsOilCount();
 	paused = won = lost = false;
+	HitFxReset();
 	HudReset();
 	InputReset();
 }
@@ -85,7 +87,14 @@ void PlayUpdate() {
 
 	EnemiesUpdate(player, LightX(), LightY(), OilLightRadius());
 	if (invuln > 0) invuln--;
-	else if (EnemiesTouchPlayer(player)) { OilAdd(-ENEMY_HIT_OIL);  invuln = HIT_INVULN; }
+	else {
+		int hit = EnemyTouchingPlayer(player);
+		if (hit >= 0) {
+			OilAdd(-ENEMY_HIT_OIL);  invuln = HIT_INVULN;
+			HitFxTrigger(player, gEnemies[hit].x + gEnemies[hit].w / 2);
+		}
+	}
+	HitFxUpdate();
 
 	if (player.y < -60) {            // fell into a pit: lose oil, restart at the start
 		OilAdd(-FALL_OIL);
@@ -112,6 +121,7 @@ void PlayDraw() {
 	char title[48], sub[96];
 	if (gMode == MODE_SURVIVAL) { sprintf(title, "SURVIVAL");  SurvivalStatus(sub); }
 	else { sprintf(title, "LEVEL %d / %d", gLevel, LEVEL_COUNT);  sprintf(sub, "%s", LEVEL_NAMES[gLevel - 1]); }
+	HitFxDraw();                                          // red flash after a hit
 	HudDraw(title, sub);
 
 	if (paused)            PauseDraw();

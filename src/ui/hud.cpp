@@ -11,8 +11,8 @@
 
 static int tipFrames = 0;                  // how long this run has been going
 static int blinkTick = 0;
-static const int TIP_SHOW = 600;           // controls tip stays 10 seconds...
-static const int TIP_FADE = 120;           // ...then fades out over 2 seconds
+static const int TIP_SHOW = 180;           // controls tip stays 3 seconds...
+static const int TIP_FADE = 60;            // ...then fades out over 1 second
 
 void HudReset()  { tipFrames = 0; }
 void HudUpdate() { tipFrames++; }
