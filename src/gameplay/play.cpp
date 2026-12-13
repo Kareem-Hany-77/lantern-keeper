@@ -17,73 +17,83 @@
 #include "enemy_ai.h"
 #include "oil.h"
 #include "light.h"
-#include "overlay.h"
 #include "survival.h"
+#include "hud.h"
+#include "pause.h"
+#include "results.h"
 #include "input.h"
-#include "text.h"
 
 static Player player;
-static int    invuln = 0;          // frames of protection left after a hit
-static bool   won = false;         // reached the exit door
+static int    invuln = 0;            // frames of protection left after a hit
+static bool   paused = false, won = false, lost = false;
 static float  startX = 60, startY = 40;
+static int    runFrames = 0, dropsGot = 0, dropsTotal = 0;
 
 static float LightX() { return player.x + player.w / 2; }
 static float LightY() { return player.y + player.h * 0.55f; }
 
 void PlayInit(GameMode mode, int level) {
-	OilSetDrainMul(1.0f);           // survival changes these as the danger rises
+	OilSetDrainMul(1.0f);            // survival changes these as the danger rises
 	EnemiesSetSpeedMul(1.0f);
 	if (mode == MODE_LEVELS) {
 		LevelLoad(level, startX, startY);
 	} else {
-		LevelLoad(0, startX, startY);   // map 0 = survival arena
+		LevelLoad(0, startX, startY);    // map 0 = survival arena
 		SurvivalInit();
 	}
 	OilInit();
 	PlayerInit(player, startX, startY);
-	invuln = 0;
-	won = false;
+	invuln = 0;  runFrames = 0;  dropsGot = 0;  dropsTotal = ObjectsOilCount();
+	paused = won = lost = false;
+	HudReset();
 	InputReset();
 }
 
-void PlayUpdate() {
-	if (won) return;
-	if (OilEmpty()) {                   // lantern went out: frozen until the player chooses
-		if (gMode == MODE_SURVIVAL) SurvivalFinish();
-		return;
+// The run is over: fill in the result and open the panel
+static void Finish(bool reachedDoor) {
+	ResultInfo r = {};
+	r.seconds = runFrames / 60;
+	r.oilPercent = (int)(OilLevel() * 100 + 0.5f);
+	r.dropsGot = dropsGot;  r.dropsTotal = dropsTotal;
+	r.lastLevel = (gLevel >= LEVEL_COUNT);
+	r.levelName = (gMode == MODE_LEVELS) ? LEVEL_NAMES[gLevel - 1] : "";
+	if (gMode == MODE_SURVIVAL) {
+		SurvivalFinish();
+		r.kind = RESULT_SURVIVAL;  r.seconds = SurvivalSeconds();
+		r.best = ProgressBestSurvival();  r.newBest = SurvivalNewBest();  r.danger = SurvivalDanger();
+	} else if (reachedDoor) {
+		r.kind = RESULT_WON;  r.stars = ProgressStarsFor(OilLevel());
+		ProgressComplete(gLevel, r.stars);
+	} else {
+		r.kind = RESULT_LOST;
 	}
+	won = reachedDoor;  lost = !reachedDoor;
+	ResultsOpen(r);
+}
+
+void PlayUpdate() {
+	if (paused || won || lost) return;
+	if (OilEmpty()) { Finish(false); return; }
+	runFrames++;
+	HudUpdate();
+
 	MovePlayer(player);
 	ObjectsUpdate();
 	int got = ObjectsCollectOil(player);
-	if (got > 0) OilAdd(got * OIL_PICKUP);
+	if (got > 0) { OilAdd(got * OIL_PICKUP);  dropsGot += got; }
 	OilUpdate();
 
 	EnemiesUpdate(player, LightX(), LightY(), OilLightRadius());
 	if (invuln > 0) invuln--;
 	else if (EnemiesTouchPlayer(player)) { OilAdd(-ENEMY_HIT_OIL);  invuln = HIT_INVULN; }
 
-	if (player.y < -60) {               // fell into a pit: lose oil, restart at the start
+	if (player.y < -60) {            // fell into a pit: lose oil, restart at the start
 		OilAdd(-FALL_OIL);
 		PlayerInit(player, startX, startY);
 		invuln = HIT_INVULN;
 	}
 	if (gMode == MODE_SURVIVAL) SurvivalUpdate(player);
-	if (gMode == MODE_LEVELS && DoorTouched(player)) {
-		won = true;
-		ProgressComplete(gLevel);
-	}
-}
-
-static void DrawHints() {
-	if (gMode == MODE_SURVIVAL) SurvivalDrawHud();
-	else {
-		char buf[64];
-		sprintf(buf, "LEVEL %d / %d  -  %s", gLevel, LEVEL_COUNT, LEVEL_NAMES[gLevel - 1]);
-		glColor3f(0.8f, 0.8f, 0.8f);
-		DrawText(15, WORLD_H - 28, buf);
-	}
-	glColor3f(0.5f, 0.5f, 0.5f);
-	DrawText(15, WORLD_H - 50, "Arrows/AD move, SPACE jump, R restart, ESC menu", GLUT_BITMAP_HELVETICA_12);
+	if (gMode == MODE_LEVELS && DoorTouched(player)) Finish(true);
 }
 
 void PlayDraw() {
@@ -99,17 +109,40 @@ void PlayDraw() {
 	DoorDrawGlow();                                       // exit beacon shines through the dark
 	EnemiesDrawEyes();                                    // eyes glow through the dark
 
-	DrawHints();
-	OilDrawBar();
-	if (won)              OverlayWon(gLevel >= LEVEL_COUNT);
-	else if (OilEmpty()) {
-		if (gMode == MODE_SURVIVAL) OverlaySurvivalEnd(SurvivalSeconds(), ProgressBestSurvival(), SurvivalNewBest());
-		else                        OverlayLost();
-	}
+	char title[48], sub[96];
+	if (gMode == MODE_SURVIVAL) { sprintf(title, "SURVIVAL");  SurvivalStatus(sub); }
+	else { sprintf(title, "LEVEL %d / %d", gLevel, LEVEL_COUNT);  sprintf(sub, "%s", LEVEL_NAMES[gLevel - 1]); }
+	HudDraw(title, sub);
+
+	if (paused)            PauseDraw();
+	else if (won || lost)  ResultsDraw();
+}
+
+static void Do(PanelAction a) {
+	if (a == ACT_RESUME)  paused = false;
+	if (a == ACT_RESTART) PlayInit(gMode, gLevel);
+	if (a == ACT_NEXT)    StartGame(MODE_LEVELS, gLevel + 1);
+	if (a == ACT_MENU)    GoToMenu();
 }
 
 void PlayKey(unsigned char key) {
-	if (key == 27) GoToMenu();
+	if (paused)       { Do(PauseKey(key));   return; }
+	if (won || lost)  { Do(ResultsKey(key)); return; }
+	if (key == 27 || key == 'p' || key == 'P') { paused = true;  PauseOpen(); }
 	if (key == 'r' || key == 'R') PlayInit(gMode, gLevel);
-	if (key == 13 && won && gLevel < LEVEL_COUNT) StartGame(MODE_LEVELS, gLevel + 1);
+}
+
+void PlaySpecialKey(int key) {
+	if (paused)           Do(PauseSpecialKey(key));
+	else if (won || lost) Do(ResultsSpecialKey(key));
+}
+
+void PlayMouseMove(float wx, float wy) {
+	if (paused)           PauseMouseMove(wx, wy);
+	else if (won || lost) ResultsMouseMove(wx, wy);
+}
+
+void PlayMouseClick(float wx, float wy) {
+	if (paused)           Do(PauseMouseClick(wx, wy));
+	else if (won || lost) Do(ResultsMouseClick(wx, wy));
 }

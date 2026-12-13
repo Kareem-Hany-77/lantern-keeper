@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <gl/gl.h>
+#include <gl/glut.h>
 #include "ui.h"
 #include "text.h"
 
@@ -30,4 +31,23 @@ void DrawButton(const Button &b, bool selected) {
 
 bool PointInButton(const Button &b, float px, float py) {
 	return px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h;
+}
+
+float DrawKeycap(float x, float y, const char *label, float alpha) {
+	void *font = GLUT_BITMAP_HELVETICA_12;
+	float w = TextWidth(label, font) + 16.0f, h = 22.0f;
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glColor4f(0.18f, 0.18f, 0.24f, alpha);
+	glBegin(GL_QUADS);
+		glVertex2f(x, y);  glVertex2f(x + w, y);  glVertex2f(x + w, y + h);  glVertex2f(x, y + h);
+	glEnd();
+	glColor4f(0.72f, 0.72f, 0.80f, alpha);
+	glBegin(GL_LINE_LOOP);
+		glVertex2f(x, y);  glVertex2f(x + w, y);  glVertex2f(x + w, y + h);  glVertex2f(x, y + h);
+	glEnd();
+	glColor4f(1.0f, 1.0f, 1.0f, alpha);
+	DrawText(x + 8, y + 7, label, font);
+	glDisable(GL_BLEND);
+	return w;
 }

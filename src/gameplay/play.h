@@ -8,5 +8,8 @@ void PlayInit(GameMode mode, int level);
 void PlayUpdate();
 void PlayDraw();
 void PlayKey(unsigned char key);
+void PlaySpecialKey(int key);
+void PlayMouseMove(float wx, float wy);
+void PlayMouseClick(float wx, float wy);
 
 #endif

@@ -6,7 +6,8 @@
 void SurvivalInit();
 void SurvivalUpdate(const Player &p);   // difficulty, spawning, dissolving frozen enemies
 void SurvivalFinish();                  // call when the lantern goes out (saves the best time)
-void SurvivalDrawHud();                 // time / best / danger text
+void SurvivalStatus(char *buf);          // "TIME 1:23   BEST 2:10   DANGER 4"
+int  SurvivalDanger();
 int  SurvivalSeconds();
 bool SurvivalNewBest();
 

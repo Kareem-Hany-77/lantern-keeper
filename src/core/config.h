@@ -36,4 +36,8 @@ const int   HIT_INVULN     = 90;       // frames of protection after a hit
 const float FALL_OIL       = 25.0f;    // oil lost when falling into a pit
 const int   DISSOLVE_FRAMES = 240;     // survival: an enemy frozen this long dissolves
 
+// ---- level rating (oil left when reaching the door) ----
+const float STAR3_OIL = 0.60f;     // 3 stars at 60% oil or more
+const float STAR2_OIL = 0.30f;     // 2 stars at 30% oil or more, otherwise 1
+
 #endif

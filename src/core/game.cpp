@@ -67,6 +67,7 @@ void GameSpecialKey(int key, int x, int y) {
 	InputSpecialDown(key);
 	if (gState == STATE_MENU)         MenuSpecialKey(key);
 	if (gState == STATE_LEVEL_SELECT) LevelSelectSpecialKey(key);
+	if (gState == STATE_PLAYING)      PlaySpecialKey(key);
 }
 
 void GameSpecialKeyUp(int key, int x, int y) {
@@ -78,6 +79,7 @@ void GameMouseMove(int x, int y) {
 	float wx, wy; ToWorld(x, y, wx, wy);
 	if (gState == STATE_MENU)         MenuMouseMove(wx, wy);
 	if (gState == STATE_LEVEL_SELECT) LevelSelectMouseMove(wx, wy);
+	if (gState == STATE_PLAYING)      PlayMouseMove(wx, wy);
 }
 
 void GameMouseClick(int button, int state, int x, int y) {
@@ -85,6 +87,7 @@ void GameMouseClick(int button, int state, int x, int y) {
 	float wx, wy; ToWorld(x, y, wx, wy);
 	if (gState == STATE_MENU)         MenuMouseClick(wx, wy);
 	if (gState == STATE_LEVEL_SELECT) LevelSelectMouseClick(wx, wy);
+	if (gState == STATE_PLAYING)      PlayMouseClick(wx, wy);
 }
 
 void GameReshape(int w, int h) {
