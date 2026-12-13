@@ -1,1 +1,76 @@
-# lantern-keeper
+# Lantern Keeper
+
+A 2D cave platformer written in C++ with OpenGL (GLUT). Your lantern is your health:
+the oil burns down, the light shrinks, and shadow creatures only move when they are
+outside your light.
+
+## Game modes
+- **Survival** - one endless room. Oil drops and enemies keep spawning and the danger rises
+  every 20 seconds. Hold your light on an enemy for 4 seconds to dissolve it. Your best time is saved.
+- **Levels** - 10 hand-made levels. Reach the glowing exit door before the oil runs out.
+  Finish with 60% oil for 3 stars (30% for 2). Finishing a level unlocks the next one.
+
+## Controls
+| Key | Action |
+|---|---|
+| Arrows or A / D | Move |
+| SPACE (or UP / W) | Jump |
+| R | Restart |
+| P or ESC | Pause |
+| ENTER / mouse | Menus |
+
+In the level select, **U** unlocks every level (for testing).
+
+## Run it
+1. Install **Visual Studio** (Community is fine) with the *Desktop development with C++* workload.
+2. Install the **C/C++ extension** in VS Code.
+3. Open this folder in VS Code (**File > Open Folder**) and press **F5**.
+
+`build_game.bat` finds the compiler, compiles `main.cpp` and every `.cpp` under `src/`, and links
+GLUT from `include/` and `lib/`. `glut32.dll` must stay next to the exe.
+
+## Project layout
+```
+main.cpp            window + GLUT callbacks only
+build_game.bat      builds everything (new files are picked up automatically)
+include/  lib/      GLUT headers and library
+src/
+  core/       config.h (all constants), game (state machine), input
+  ui/         menu, level_select, pause, results, hud, button_list, ui, text
+  gameplay/   play (the gameplay screen), oil, progress (saves), survival, spawner
+  entities/   player, enemy, enemy_ai
+  physics/    movement (gravity, jump, collisions)
+  world/      platform, objects, door, background, level, level_data_a/b, level_tuning
+  render/     shapes, light (darkness + glow), sprite, sprite_player, sprite_enemy
+```
+Rule of thumb: one file per feature, every file under about 150 lines, file names unique.
+Saved progress lives in `progress.dat` next to the exe (ignored by Git).
+
+## Editing levels
+Levels are ASCII maps in `src/world/level_data_a.cpp` (1-5) and `level_data_b.cpp` (6-10).
+Each map is 20 x 15 tiles (40 px each), row 0 is the top of the screen.
+
+| Char | Meaning |
+|---|---|
+| `#` | solid block |
+| `=` | thin ledge (top half of a tile) |
+| `P` | player start |
+| `D` | exit door |
+| `o` | oil drop |
+| `c` | crawler (walks, turns at edges) |
+| `b` | bat (flies at you in the dark) |
+
+Jump limits to keep a level fair: about 2 tiles up (80 px) and a 2-3 tile gap sideways.
+Per-level difficulty (oil burn speed, enemy speed) is in `src/world/level_tuning.cpp`.
+The survival room is `ARENA_MAP` at the end of `level_data_b.cpp`.
+
+## Sprites
+Characters are pixel art stored as text rows in `src/render/sprite_player.cpp` and
+`sprite_enemy.cpp` (one character = one pixel, colours in `sprite.cpp`). No image files needed.
+
+## Tuning numbers
+All in `src/core/config.h`: gravity, jump, speeds, oil drain and pickup, light radius,
+enemy speeds, hit damage, star thresholds, survival dissolve time.
+
+## Not in v1 (planned for v2)
+Sound effects, music and an options menu with volume.

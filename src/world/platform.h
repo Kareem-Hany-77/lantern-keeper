@@ -12,6 +12,5 @@ extern int      gPlatformCount;
 void PlatformsClear();
 void PlatformAdd(float x, float y, float w, float h);
 void PlatformsDraw();
-void PlatformsLoadTest();   // temporary test layout (levels replace this later)
 
 #endif

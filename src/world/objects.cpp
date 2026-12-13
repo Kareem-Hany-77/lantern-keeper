@@ -2,6 +2,7 @@
 #include <gl/gl.h>
 #include <math.h>
 #include "objects.h"
+#include "sprite.h"
 
 struct OilDrop {
 	float x, y;
@@ -30,15 +31,6 @@ int ObjectsOilCount() {
 	return n;
 }
 
-void ObjectsLoadTest() {
-	ObjectsClear();
-	ObjectAddOil(225, 175);
-	ObjectAddOil(455, 255);
-	ObjectAddOil(675, 335);
-	ObjectAddOil(400, 85);
-	ObjectAddOil(720, 85);
-}
-
 void ObjectsUpdate() {
 	for (int i = 0; i < dropCount; i++) drops[i].phase += 0.08f;
 }
@@ -57,24 +49,7 @@ int ObjectsCollectOil(const Player &p) {
 }
 
 static void DrawDrop(float x, float y) {
-	glColor3f(1.0f, 0.55f, 0.10f);
-	glBegin(GL_TRIANGLES);                       // pointed top
-		glVertex2f(x - 6, y + 2);
-		glVertex2f(x + 6, y + 2);
-		glVertex2f(x,     y + 14);
-	glEnd();
-	glBegin(GL_TRIANGLE_FAN);                    // round bottom
-		glVertex2f(x, y - 2);
-		for (int i = 0; i <= 16; i++) {
-			float a = i * 6.2831853f / 16;
-			glVertex2f(x + cosf(a) * 7, y - 2 + sinf(a) * 7);
-		}
-	glEnd();
-	glColor3f(1.0f, 0.88f, 0.55f);               // shine
-	glBegin(GL_QUADS);
-		glVertex2f(x - 4, y - 1);  glVertex2f(x - 1, y - 1);
-		glVertex2f(x - 1, y + 3);  glVertex2f(x - 4, y + 3);
-	glEnd();
+	DrawSprite(SPR_OIL_DROP, x - 7, y - 9, 2.0f);       // 14 x 22 px, centred on (x, y)
 }
 
 void ObjectsDraw() {

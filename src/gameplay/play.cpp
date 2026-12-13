@@ -12,6 +12,7 @@
 #include "door.h"
 #include "level.h"
 #include "level_data.h"
+#include "level_tuning.h"
 #include "progress.h"
 #include "enemy.h"
 #include "enemy_ai.h"
@@ -33,8 +34,7 @@ static float LightX() { return player.x + player.w / 2; }
 static float LightY() { return player.y + player.h * 0.55f; }
 
 void PlayInit(GameMode mode, int level) {
-	OilSetDrainMul(1.0f);            // survival changes these as the danger rises
-	EnemiesSetSpeedMul(1.0f);
+	LevelTuningApply(mode, level);   // per-level oil drain + enemy speed
 	if (mode == MODE_LEVELS) {
 		LevelLoad(level, startX, startY);
 	} else {

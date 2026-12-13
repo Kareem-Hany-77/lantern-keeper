@@ -21,7 +21,6 @@ extern int   gEnemyCount;
 void EnemiesClear();
 int  EnemyAdd(EnemyType type, float x, float y);   // returns its index, or -1 if full
 int  EnemiesPurgeFrozen(int frames);   // removes enemies frozen for >= frames, returns how many
-void EnemiesLoadTest();        // temporary test enemies (levels replace this)
 void EnemiesDraw();            // bodies: drawn BEFORE the darkness, so they hide in it
 void EnemiesDrawEyes();        // glowing eyes: drawn AFTER the darkness, so they show in it
 

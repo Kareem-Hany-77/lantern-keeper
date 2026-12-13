@@ -22,6 +22,7 @@ static void ToWorld(int mx, int my, float &wx, float &wy) {
 }
 
 void GameInit() {
+	InputInit();
 	ProgressLoad();
 	MenuInit();
 }

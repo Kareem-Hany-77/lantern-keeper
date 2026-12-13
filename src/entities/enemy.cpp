@@ -3,6 +3,7 @@
 #include <math.h>
 #include "enemy.h"
 #include "shapes.h"
+#include "sprite.h"
 
 Enemy gEnemies[MAX_ENEMIES];
 int   gEnemyCount = 0;
@@ -33,38 +34,14 @@ int EnemiesPurgeFrozen(int frames) {
 	return removed;
 }
 
-void EnemiesLoadTest() {
-	EnemiesClear();
-	EnemyAdd(ENEMY_CRAWLER, 520, 60);     // floor
-	EnemyAdd(ENEMY_CRAWLER, 430, 240);    // middle platform
-	EnemyAdd(ENEMY_BAT,     650, 420);
-	EnemyAdd(ENEMY_BAT,     250, 480);
-}
-
-static void SetBodyColor(const Enemy &e) {
-	if (e.frozen) glColor3f(0.33f, 0.36f, 0.50f);     // stone-grey when frozen
-	else          glColor3f(0.09f, 0.03f, 0.14f);     // almost black when moving
-}
-
 static void DrawCrawler(const Enemy &e) {
-	SetBodyColor(e);
-	DrawRect(e.x, e.y, e.w, 14);
-	glBegin(GL_TRIANGLES);                            // spikes on the back
-	for (int i = 0; i < 3; i++) {
-		float sx = e.x + 2 + i * 10;
-		glVertex2f(sx, e.y + 14);  glVertex2f(sx + 8, e.y + 14);  glVertex2f(sx + 4, e.y + e.h);
-	}
-	glEnd();
+	bool step = !e.frozen && ((int)(e.phase * 1.5f)) % 2 == 1;     // legs alternate while walking
+	DrawSprite(step ? SPR_CRAWLER_B : SPR_CRAWLER_A, e.x, e.y, 2.0f, e.dir < 0, e.frozen);
 }
 
 static void DrawBat(const Enemy &e) {
-	SetBodyColor(e);
-	DrawRect(e.x + 8, e.y + 2, 10, 12);
-	float flap = e.frozen ? 0.0f : sinf(e.phase * 3.0f) * 6.0f;
-	glBegin(GL_TRIANGLES);                            // wings
-		glVertex2f(e.x + 8,  e.y + 4);  glVertex2f(e.x + 8,  e.y + 12);  glVertex2f(e.x - 4,        e.y + 8 + flap);
-		glVertex2f(e.x + 18, e.y + 4);  glVertex2f(e.x + 18, e.y + 12);  glVertex2f(e.x + e.w + 4,  e.y + 8 + flap);
-	glEnd();
+	bool up = e.frozen || sinf(e.phase * 3.0f) > 0;                // wings flap
+	DrawSprite(up ? SPR_BAT_UP : SPR_BAT_DOWN, e.x, e.y, 2.0f, false, e.frozen);
 }
 
 void EnemiesDraw() {

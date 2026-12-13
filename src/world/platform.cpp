@@ -40,11 +40,3 @@ void PlatformsDraw() {
 		DrawRect(p.x, p.y + p.h - 4, p.w, 4);
 	}
 }
-
-void PlatformsLoadTest() {
-	PlatformsClear();
-	PlatformAdd(0,   0,   WORLD_W, 60);   // floor
-	PlatformAdd(150, 140, 150,     20);
-	PlatformAdd(380, 220, 150,     20);
-	PlatformAdd(600, 300, 150,     20);
-}
