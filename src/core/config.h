@@ -26,4 +26,12 @@ const float OIL_PICKUP   = 25.0f;    // oil gained per drop
 const float LIGHT_MIN_R  = 45.0f;    // light radius when almost empty
 const float LIGHT_MAX_R  = 260.0f;   // light radius when full
 
+// ---- enemies ----
+const float CRAWLER_SPEED  = 1.2f;
+const float BAT_SPEED      = 1.5f;
+const float BAT_RANGE      = 380.0f;   // bats chase the player inside this distance
+const float FREEZE_FACTOR  = 0.8f;     // enemy freezes when closer than radius * this
+const float ENEMY_HIT_OIL  = 20.0f;    // oil lost per hit
+const int   HIT_INVULN     = 90;       // frames of protection after a hit
+
 #endif

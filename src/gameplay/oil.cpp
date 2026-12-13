@@ -10,7 +10,11 @@ static float oil  = OIL_MAX;
 static int   tick = 0;
 
 void  OilInit()   { oil = OIL_MAX; tick = 0; }
-void  OilAdd(float amount) { oil += amount; if (oil > OIL_MAX) oil = OIL_MAX; }
+void  OilAdd(float amount) {          // negative amount = lose oil
+	oil += amount;
+	if (oil > OIL_MAX) oil = OIL_MAX;
+	if (oil < 0) oil = 0;
+}
 bool  OilEmpty()  { return oil <= 0; }
 float OilLevel()  { return oil / OIL_MAX; }
 

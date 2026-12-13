@@ -9,18 +9,26 @@
 #include "platform.h"
 #include "background.h"
 #include "objects.h"
+#include "enemy.h"
+#include "enemy_ai.h"
 #include "oil.h"
 #include "light.h"
 #include "input.h"
 #include "text.h"
 
 static Player player;
+static int    invuln = 0;       // frames of protection left after an enemy hit
+
+static float LightX() { return player.x + player.w / 2; }
+static float LightY() { return player.y + player.h * 0.55f; }
 
 void PlayInit(GameMode mode, int level) {
 	PlatformsLoadTest();            // later: LevelLoad(level) / survival room
 	ObjectsLoadTest();
+	EnemiesLoadTest();
 	OilInit();
 	PlayerInit(player, 60, 60);     // standing on the floor
+	invuln = 0;
 	InputReset();
 }
 
@@ -31,7 +39,13 @@ void PlayUpdate() {
 	int got = ObjectsCollectOil(player);
 	if (got > 0) OilAdd(got * OIL_PICKUP);
 	OilUpdate();
-	// later: enemies
+
+	EnemiesUpdate(player, LightX(), LightY(), OilLightRadius());
+	if (invuln > 0) invuln--;
+	else if (EnemiesTouchPlayer(player)) {
+		OilAdd(-ENEMY_HIT_OIL);     // a hit costs oil
+		invuln = HIT_INVULN;
+	}
 }
 
 static void DrawHints() {
@@ -43,16 +57,20 @@ static void DrawHints() {
 	glColor3f(0.5f, 0.5f, 0.5f);
 	DrawText(15, WORLD_H - 50, "Arrows/AD move, SPACE jump, R restart, ESC menu",
 	         GLUT_BITMAP_HELVETICA_12);
+	DrawText(15, WORLD_H - 66, "Shadow creatures freeze in your light - they hurt you in the dark",
+	         GLUT_BITMAP_HELVETICA_12);
 }
 
 void PlayDraw() {
 	BackgroundDraw();
 	PlatformsDraw();
 	ObjectsDraw();
-	PlayerDraw(player);
+	EnemiesDraw();
+	bool blink = invuln > 0 && (invuln / 5) % 2 == 0;     // flicker after a hit
+	if (!blink) PlayerDraw(player);
 
-	// darkness + light around the lantern (everything above is the lit world)
-	LightDraw(player.x + player.w / 2, player.y + player.h * 0.55f, OilLightRadius());
+	LightDraw(LightX(), LightY(), OilLightRadius());      // darkness + light
+	EnemiesDrawEyes();                                    // eyes glow through the dark
 
 	DrawHints();
 	OilDrawBar();
