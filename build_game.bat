@@ -15,5 +15,5 @@ rem --- sources: main.cpp + every .cpp anywhere inside src\ ---
 set SRC=main.cpp
 for /r src %%f in (*.cpp) do set SRC=!SRC! "%%f"
 
-cl /nologo /EHsc /Zi /FS /Fobuild\ /Fdbuild\vc140.pdb !INC! !SRC! /Fe"lantern_keeper.exe" /link /INCREMENTAL:NO /PDB:build\lantern_keeper.pdb /LIBPATH:lib
+cl /nologo /EHsc /MT /Zi /FS /Fobuild\ /Fdbuild\vc140.pdb !INC! !SRC! /Fe"lantern_keeper.exe" /link /INCREMENTAL:NO /PDB:build\lantern_keeper.pdb /LIBPATH:lib
 exit /b %ERRORLEVEL%

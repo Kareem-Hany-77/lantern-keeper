@@ -26,6 +26,9 @@ In the level select, **U** unlocks every level (for testing).
 2. Install the **C/C++ extension** in VS Code.
 3. Open this folder in VS Code (**File > Open Folder**) and press **F5**.
 
+**Share it with your team:** double-click `make_release.bat`. It builds the game and creates
+`release\LanternKeeper.zip` (exe + glut32.dll + assets). Send that zip; they unzip it and run `lantern_keeper.exe`.
+
 `build_game.bat` finds the compiler, compiles `main.cpp` and every `.cpp` under `src/`, and links
 GLUT from `include/` and `lib/`. `glut32.dll` must stay next to the exe.
 
