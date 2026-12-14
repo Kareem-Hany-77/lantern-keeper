@@ -26,6 +26,7 @@
 #include "input.h"
 #include "sound.h"
 #include "settings_panel.h"
+#include "video.h"
 
 static Player player;
 static int    invuln = 0;            // frames of protection left after a hit
@@ -55,6 +56,18 @@ void PlayInit(GameMode mode, int level) {
 	InputReset();
 }
 
+// Opens the result panel (right away, or after the outro video)
+static ResultInfo pendingResult;
+
+static void ShowResults() {
+	SoundMusic(gMode == MODE_SURVIVAL ? MUSIC_SURVIVAL : MUSIC_THEME);   // back after a video (no restart if it never stopped)
+	SoundMusicMood(won ? MOOD_LIFTED : MOOD_SINKING);          // the music opens, or it sinks
+	if (won) SoundPlay(SFX_LEVEL_WIN);
+	else     SoundPlay(SFX_LANTERN_OUT);                       // the flame dies as the panel opens
+	ResultsOpen(pendingResult);
+	gState = STATE_PLAYING;
+}
+
 // The run is over: fill in the result and open the panel
 static void Finish(bool reachedDoor) {
 	ResultInfo r = {};
@@ -74,10 +87,13 @@ static void Finish(bool reachedDoor) {
 		r.kind = RESULT_LOST;
 	}
 	won = reachedDoor;  lost = !reachedDoor;
-	SoundMusicMood(reachedDoor ? MOOD_LIFTED : MOOD_SINKING);   // the music opens, or it sinks
-	if (reachedDoor) SoundPlay(SFX_LEVEL_WIN);
-	else             SoundPlay(SFX_LANTERN_OUT);     // the flame dies as the panel opens
-	ResultsOpen(r);
+	pendingResult = r;
+	// The last level ends with the outro video; the result panel opens when it is over.
+	if (reachedDoor && gMode == MODE_LEVELS && gLevel >= LEVEL_COUNT && VideoPlay(VIDEO_OUTRO, ShowResults)) {
+		gState = STATE_VIDEO;
+		return;
+	}
+	ShowResults();
 }
 
 void PlayUpdate() {

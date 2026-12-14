@@ -12,6 +12,7 @@
 #include "settings.h"
 #include "window.h"
 #include "settings_panel.h"
+#include "video.h"
 
 GameState gState = STATE_MENU;
 GameMode  gMode  = MODE_SURVIVAL;
@@ -30,12 +31,22 @@ void GameInit() {
 	SoundMusic(MUSIC_THEME);            // the cave theme plays under the menu
 }
 
+// Starts the run itself (gMode / gLevel are already set)
+static void BeginGame() {
+	SoundMusic(gMode == MODE_SURVIVAL ? MUSIC_SURVIVAL : MUSIC_THEME);
+	PlayInit(gMode, gLevel);
+	gState = STATE_PLAYING;
+}
+
+// Level 1 opens with the intro video; when it ends (or is skipped) the level begins.
 void StartGame(GameMode mode, int level) {
 	gMode = mode;
 	gLevel = level;
-	SoundMusic(mode == MODE_SURVIVAL ? MUSIC_SURVIVAL : MUSIC_THEME);
-	PlayInit(mode, level);
-	gState = STATE_PLAYING;
+	if (mode == MODE_LEVELS && level == 1 && VideoPlay(VIDEO_INTRO, BeginGame)) {
+		gState = STATE_VIDEO;
+		return;
+	}
+	BeginGame();
 }
 
 void GoToMenu() {
@@ -46,6 +57,7 @@ void GoToMenu() {
 
 void GameUpdate() {
 	if (gState == STATE_PLAYING) PlayUpdate();
+	if (gState == STATE_VIDEO)   VideoUpdate();
 }
 
 void GameDraw() {
@@ -53,6 +65,7 @@ void GameDraw() {
 		case STATE_MENU:         MenuDraw();        break;
 		case STATE_LEVEL_SELECT: LevelSelectDraw(); break;
 		case STATE_PLAYING:      PlayDraw();        break;
+		case STATE_VIDEO:        VideoDraw();       break;
 	}
 }
 

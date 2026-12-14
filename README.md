@@ -27,6 +27,12 @@ In the level select, **U** unlocks every level (for testing).
 (drag the bars with the mouse, or use LEFT / RIGHT), fullscreen, and a controls reminder.
 Your choices are saved in `settings.dat` next to the exe.
 
+## Story videos
+Level 1 starts with an intro video and finishing level 10 plays an outro video (then the result
+panel opens). Put them in `assets/video/` as `intro.mp4` and `outro.mp4` (see `assets/video/README.txt`).
+They play with their own sound (the game music is switched off meanwhile) and can be skipped with
+SPACE, ENTER, ESC or a click. If a file is missing the game just carries on.
+
 ## Run it
 1. Install **Visual Studio** (Community is fine) with the *Desktop development with C++* workload.
 2. Install the **C/C++ extension** in VS Code.
@@ -47,6 +53,7 @@ src/
   core/       config.h (all constants), game (state machine), input, settings (saved options), window (fullscreen)
   ui/         menu, level_select, pause, results, settings_panel, hud, button_list, ui, text
   audio/      sound (what plays when), mixer + output (software mixer, waveOut), wav (loader)
+  video/      video (plays the intro / outro through Windows MCI)
   gameplay/   play (the gameplay screen), oil, progress (saves), survival, spawner
   entities/   player, enemy, enemy_ai
   physics/    movement (gravity, jump, collisions)
