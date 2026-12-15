@@ -8,6 +8,11 @@ void WindowOnReshape(int w, int h);                          // GLUT reshape cal
 void WindowToWorld(int mx, int my, float &wx, float &wy);    // window pixels -> world (y up)
 // The window minus a strip at the bottom (for the video box), in pixels with the origin top-left.
 void WindowVideoArea(float stripWorld, int &px, int &py, int &pw, int &ph);
+int  WindowWidth();                                          // window client size in pixels
+int  WindowHeight();
+bool WindowHasBars();                                        // true when the 4:3 picture leaves dark bars
+void WindowFullViewport();                                   // draw over the whole window, 1 unit = 1 pixel (origin bottom-left)
+void WindowGameViewport();                                   // back to the 4:3 world area
 void WindowSetFullscreen(bool on);
 bool WindowIsFullscreen();
 

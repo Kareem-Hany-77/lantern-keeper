@@ -63,3 +63,21 @@ void BackgroundDraw() {
 	DrawWallTiles();                 // picture missing: the old stone tiles
 	DrawStalactites();
 }
+
+// Side bars: the same cave picture stretched over the whole window and darkened,
+// so a wide screen has no black bars. The 4:3 game area is drawn on top of it.
+void BackgroundDrawFill(int w, int h) {
+	BackgroundPreload();
+	if (bgTex) {
+		glColor3f(1, 1, 1);
+		TextureOn(bgTex);
+		glBegin(GL_QUADS);
+			glTexCoord2f(0, 0);  glVertex2f(0, 0);
+			glTexCoord2f(1, 0);  glVertex2f((float)w, 0);
+			glTexCoord2f(1, 1);  glVertex2f((float)w, (float)h);
+			glTexCoord2f(0, 1);  glVertex2f(0, (float)h);
+		glEnd();
+		TextureOff();
+	}
+	DrawRectA(0, 0, (float)w, (float)h, 0.02f, 0.02f, 0.06f, bgTex ? 0.70f : 1.0f);
+}

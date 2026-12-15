@@ -25,10 +25,10 @@ int       gLevel = 1;
 static void ToWorld(int mx, int my, float &wx, float &wy) { WindowToWorld(mx, my, wx, wy); }
 
 // Startup work, one step per frame under the loading screen (bar = how many are done)
-static void StepSaves()  { ProgressLoad();  SettingsLoad(); }
+static void StepSaves()  { ProgressLoad();  SettingsLoad();  if (SettingsFullscreen()) WindowSetFullscreen(true); }
 static void StepMenu()   { MenuInit(); }
 static void StepSound()  { SoundInit(); }              // decodes every wav: the slow one
-static void StepApply()  { SettingsApply(); }          // saved volumes + fullscreen (needs the sound system running)
+static void StepApply()  { SettingsApply(); }          // saved volumes (needs the sound system running)
 static void StepArt()    { BackgroundPreload();  PlatformsPreload(); }
 
 static void LoadingDone() {
@@ -74,6 +74,11 @@ void GameUpdate() {
 }
 
 void GameDraw() {
+	if (gState != STATE_LOADING && gState != STATE_VIDEO && WindowHasBars()) {
+		WindowFullViewport();
+		BackgroundDrawFill(WindowWidth(), WindowHeight());      // no black bars on a wide screen
+		WindowGameViewport();
+	}
 	switch (gState) {
 		case STATE_MENU:         MenuDraw();        break;
 		case STATE_LEVEL_SELECT: LevelSelectDraw(); break;

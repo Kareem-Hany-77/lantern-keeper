@@ -34,6 +34,28 @@ void WindowVideoArea(float stripWorld, int &px, int &py, int &pw, int &ph) {
 	if (ph < 1) ph = 1;
 }
 
+int  WindowWidth()   { return winW; }
+int  WindowHeight()  { return winH; }
+bool WindowHasBars() { return viewX > 0 || viewY > 0; }
+
+void WindowFullViewport() {
+	glViewport(0, 0, winW, winH);
+	glMatrixMode(GL_PROJECTION);
+	glLoadIdentity();
+	gluOrtho2D(0, winW, 0, winH);
+	glMatrixMode(GL_MODELVIEW);
+	glLoadIdentity();
+}
+
+void WindowGameViewport() {
+	glViewport(viewX, viewY, viewW, viewH);
+	glMatrixMode(GL_PROJECTION);
+	glLoadIdentity();
+	gluOrtho2D(0, WORLD_W, 0, WORLD_H);
+	glMatrixMode(GL_MODELVIEW);
+	glLoadIdentity();
+}
+
 void WindowSetFullscreen(bool on) {
 	fullscreen = on;
 	if (on) {

@@ -30,7 +30,7 @@ static HGLOBAL ReadFile(const char *path) {
 	return mem;
 }
 
-unsigned int TexturePictureLoad(const char *path, int texW, int texH) {
+unsigned int TexturePictureLoad(const char *path, int texW, int texH, float *aspect) {
 	HGLOBAL mem = ReadFile(path);
 	if (!mem) return 0;
 	CoInitializeEx(0, COINIT_APARTMENTTHREADED);        // harmless if COM is already up
@@ -43,6 +43,7 @@ unsigned int TexturePictureLoad(const char *path, int texW, int texH) {
 
 	OLE_XSIZE_HIMETRIC hmW = 0;  OLE_YSIZE_HIMETRIC hmH = 0;
 	pic->get_Width(&hmW);  pic->get_Height(&hmH);
+	if (aspect && hmH > 0) *aspect = (float)hmW / (float)hmH;
 
 	BITMAPINFO bi = {};
 	bi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
