@@ -17,8 +17,8 @@ static const int   HOLD        = 20;       // bar full, picture stays
 static const int   FADE_OUT    = 25;       // to black, then the menu
 static const float EASE        = 0.10f;    // how fast the bar chases its target
 
-// bar layout, for a 600-pixel-tall window (scaled to the real window height)
-static const float BAR_W = 540, BAR_H = 16, BAR_Y = 70;
+// bar layout, for a 540-pixel-tall window (scaled to the real window height)
+static const float BAR_W = 486, BAR_H = 15, BAR_Y = 63;
 
 static const LoadStep *steps = 0;
 static int   stepCount = 0, nextStep = 0;
@@ -114,7 +114,7 @@ void LoadingDraw() {
 
 	static const char *dots[] = { "loading", "loading.", "loading..", "loading..." };
 	glColor3f(0.96f, 0.85f, 0.65f);
-	DrawTextCentered(w / 2, BAR_Y * s - 28, shown >= 1.0f ? "ready" : dots[(frame / 18) % 4]);
+	DrawTextCentered(w / 2, BAR_Y * s - 26, shown >= 1.0f ? "ready" : dots[(frame / 18) % 4]);
 
 	float black = 0;                                    // fade from / to black
 	if (frame < FADE_IN) black = 1.0f - (float)frame / FADE_IN;

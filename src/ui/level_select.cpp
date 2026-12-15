@@ -18,12 +18,13 @@ static int    levelSel = 0;
 static const int COLS = 5;
 
 void LevelSelectInit() {
+	const float startX = (WORLD_W - 648.0f) / 2.0f;
 	for (int i = 0; i < LEVEL_COUNT; i++) {
 		sprintf(levelLabels[i], "%d", i + 1);
 		levelButtons[i].label = levelLabels[i];
-		levelButtons[i].w = 100; levelButtons[i].h = 100;
-		levelButtons[i].x = 70 + (i % COLS) * 130;
-		levelButtons[i].y = 300 - (i / COLS) * 130;
+		levelButtons[i].w = 104; levelButtons[i].h = 96;
+		levelButtons[i].x = startX + (i % COLS) * 136;
+		levelButtons[i].y = 300 - (i / COLS) * 124;
 	}
 }
 
@@ -59,17 +60,17 @@ static void DrawLevelButton(int i) {
 
 void LevelSelectDraw() {
 	glColor3f(0.95f, 0.65f, 0.15f);
-	DrawTextCentered(WORLD_W / 2, 500, "SELECT LEVEL", GLUT_BITMAP_TIMES_ROMAN_24);
+	DrawTextCentered(WORLD_W / 2, 465, "SELECT LEVEL", GLUT_BITMAP_TIMES_ROMAN_24);
 	for (int i = 0; i < LEVEL_COUNT; i++) DrawLevelButton(i);
 
 	char buf[64];                                   // name of the highlighted level
 	if (ProgressIsUnlocked(levelSel + 1)) sprintf(buf, "%d  -  %s", levelSel + 1, LEVEL_NAMES[levelSel]);
 	else sprintf(buf, "Locked  -  finish level %d first", levelSel);
 	glColor3f(0.90f, 0.90f, 0.90f);
-	DrawTextCentered(WORLD_W / 2, 125, buf);
+	DrawTextCentered(WORLD_W / 2, 112, buf);
 
 	glColor3f(0.5f, 0.5f, 0.5f);
-	DrawTextCentered(WORLD_W / 2, 60, "ARROWS + ENTER  or  mouse   |   ESC = back   |   U = unlock all (testing)");
+	DrawTextCentered(WORLD_W / 2, 50, "ARROWS + ENTER  or  mouse   |   ESC = back   |   U = unlock all (testing)");
 }
 
 static void StartSelected(int i) {

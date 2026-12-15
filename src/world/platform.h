@@ -5,7 +5,7 @@ struct Platform {
 	float x, y, w, h;   // bottom-left corner + size
 };
 
-const int MAX_PLATFORMS = 96;
+const int MAX_PLATFORMS = 128;
 extern Platform gPlatforms[MAX_PLATFORMS];
 extern int      gPlatformCount;
 

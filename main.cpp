@@ -58,7 +58,7 @@ void OnTimer(int value) {
 }
 
 void OnDisplay() {
-	glClearColor(0.05f, 0.05f, 0.09f, 1);   // dark cave
+	glClearColor(0.0f, 0.0f, 0.0f, 1);      // pure black outside the 16:9 area (if any)
 	glClear(GL_COLOR_BUFFER_BIT);
 	SetTransformations();
 

@@ -7,7 +7,7 @@
 
 static int oilTimer = 0, enemyTimer = 0;
 static const float FLOOR_Y = 40.0f;                  // top of the arena floor
-static const int   MAX_DROPS_ON_MAP = 6;
+static const int   MAX_DROPS_ON_MAP = 8;
 
 static int Rand(int a, int b) { return a + rand() % (b - a + 1); }
 
@@ -23,14 +23,16 @@ static void SpawnEnemy(const Player &pl, int danger) {
 	bool right = pl.x < WORLD_W / 2;
 	int maxGhosts = (danger >= 5) ? 2 : (danger >= 1) ? 1 : 0;       // first ghost after ~20 s, max 2
 	if (EnemiesCount(ENEMY_GHOST) < maxGhosts && Rand(1, 100) <= 50) {
-		EnemyAdd(ENEMY_GHOST, right ? Rand(560, 740) : Rand(20, 220), Rand(180, 420));
+		float gx = right ? (float)Rand((int)WORLD_W - 260, (int)WORLD_W - 60) : (float)Rand(20, 220);
+		EnemyAdd(ENEMY_GHOST, gx, (float)Rand(180, (int)WORLD_H - 180));
 		return;
 	}
 	int batChance = 25 + danger * 8;
 	if (batChance > 65) batChance = 65;
 
 	if (Rand(1, 100) <= batChance) {
-		EnemyAdd(ENEMY_BAT, right ? Rand(500, 740) : Rand(20, 260), WORLD_H - 50);
+		float bx = right ? (float)Rand((int)WORLD_W - 320, (int)WORLD_W - 60) : (float)Rand(20, 280);
+		EnemyAdd(ENEMY_BAT, bx, WORLD_H - 70);
 	} else {
 		int i = EnemyAdd(ENEMY_CRAWLER, right ? WORLD_W - 40 : 10, FLOOR_Y);
 		if (i >= 0) gEnemies[i].dir = right ? -1 : 1;
@@ -40,7 +42,7 @@ static void SpawnEnemy(const Player &pl, int danger) {
 void SpawnerInit() {
 	oilTimer = 200;
 	enemyTimer = 480;                                // first enemy after ~8 seconds
-	for (int i = 0; i < 4; i++) SpawnOil();
+	for (int i = 0; i < 5; i++) SpawnOil();
 }
 
 void SpawnerUpdate(const Player &pl, int danger) {

@@ -16,6 +16,7 @@
 #include "loading.h"
 #include "background.h"
 #include "platform.h"
+#include "shapes.h"
 
 GameState gState = STATE_LOADING;
 GameMode  gMode  = MODE_SURVIVAL;
@@ -74,10 +75,9 @@ void GameUpdate() {
 }
 
 void GameDraw() {
-	if (gState != STATE_LOADING && gState != STATE_VIDEO && WindowHasBars()) {
-		WindowFullViewport();
-		BackgroundDrawFill(WindowWidth(), WindowHeight());      // no black bars on a wide screen
-		WindowGameViewport();
+	if (gState == STATE_MENU || gState == STATE_LEVEL_SELECT) {
+		BackgroundDraw();
+		DrawRectA(0, 0, WORLD_W, WORLD_H, 0.02f, 0.02f, 0.06f, 0.70f);
 	}
 	switch (gState) {
 		case STATE_MENU:         MenuDraw();        break;

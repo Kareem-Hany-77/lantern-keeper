@@ -5,7 +5,7 @@
 #include "window.h"
 #include "config.h"
 
-static int  viewX = 0, viewY = 0, viewW = WINDOW_W, viewH = WINDOW_H;   // the 4:3 drawing area
+static int  viewX = 0, viewY = 0, viewW = WINDOW_W, viewH = WINDOW_H;   // the 16:9 drawing area
 static int  winW = WINDOW_W, winH = WINDOW_H;                           // window client size in pixels
 static bool fullscreen = false;
 
@@ -14,7 +14,7 @@ void WindowOnReshape(int w, int h) {
 	if (h < 1) h = 1;
 	winW = w;  winH = h;
 	float scale = (float)w / WORLD_W;
-	if ((float)h / WORLD_H < scale) scale = (float)h / WORLD_H;   // fit inside, keep 4:3
+	if ((float)h / WORLD_H < scale) scale = (float)h / WORLD_H;   // fit inside, keep 16:9
 	viewW = (int)(WORLD_W * scale);  viewH = (int)(WORLD_H * scale);
 	viewX = (w - viewW) / 2;         viewY = (h - viewH) / 2;
 	glViewport(viewX, viewY, viewW, viewH);
@@ -36,7 +36,6 @@ void WindowVideoArea(float stripWorld, int &px, int &py, int &pw, int &ph) {
 
 int  WindowWidth()   { return winW; }
 int  WindowHeight()  { return winH; }
-bool WindowHasBars() { return viewX > 0 || viewY > 0; }
 
 void WindowFullViewport() {
 	glViewport(0, 0, winW, winH);
@@ -62,7 +61,7 @@ void WindowSetFullscreen(bool on) {
 		glutFullScreen();
 	} else {
 		glutReshapeWindow(WINDOW_W, WINDOW_H);
-		glutPositionWindow(100, 100);
+		glutPositionWindow(60, 40);
 	}
 }
 

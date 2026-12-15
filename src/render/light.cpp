@@ -38,7 +38,7 @@ void LightDraw(float cx, float cy, float r) {
 	DarkRing(cx, cy, 0.0f,     0.00f, r * 0.45f, 0.12f);
 	DarkRing(cx, cy, r * 0.45f, 0.12f, r * 0.80f, 0.55f);
 	DarkRing(cx, cy, r * 0.80f, 0.55f, r,         0.93f);
-	DarkRing(cx, cy, r,         0.93f, 2000.0f,   0.93f);   // everything beyond the light
+	DarkRing(cx, cy, r,         0.93f, 2200.0f,   0.93f);   // everything beyond the light
 
 	WarmGlow(cx, cy, r);
 	glDisable(GL_BLEND);

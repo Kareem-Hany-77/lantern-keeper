@@ -10,10 +10,11 @@
 #include "ui.h"
 #include "sound.h"
 
-// Layout (world units)
-static const float PX = 190, PY = 50, PW = 420, PH = 500;           // the panel
-static const float ROW_X = PX + 16, ROW_W = PW - 32, ROW_H = 40;     // one selectable row
-static const float ROW_Y[3] = { 430, 375, 320 };                     // music, effects, fullscreen
+// Layout (world units, centred in WORLD_W x WORLD_H)
+static const float PW = 420, PH = 470;
+static const float PX = (WORLD_W - PW) / 2, PY = (WORLD_H - PH) / 2;
+static const float ROW_X = PX + 16, ROW_W = PW - 32, ROW_H = 38;     // one selectable row
+static const float ROW_Y[3] = { PY + 360, PY + 310, PY + 260 };      // music, effects, fullscreen
 static const float BAR_X = PX + 200, BAR_BLOCK = 13, BAR_GAP = 2;    // 10 blocks make the volume bar
 static const float BAR_W = VOLUME_STEPS * (BAR_BLOCK + BAR_GAP);
 
@@ -24,7 +25,7 @@ static Button back;
 
 void SettingsPanelOpen() {
 	sel = 0;  dragging = -1;
-	back.label = "BACK";  back.w = 220;  back.h = 44;  back.x = WORLD_W / 2 - 110;  back.y = 80;
+	back.label = "BACK";  back.w = 220;  back.h = 42;  back.x = WORLD_W / 2 - 110;  back.y = PY + 24;
 }
 
 static void DrawBar(float y, int value) {
@@ -46,9 +47,9 @@ static void ControlsBox() {
 	static const char *what[4] = { "MOVE", "JUMP", "RESTART", "PAUSE" };
 	static const char *keys[4] = { "ARROWS / A D", "SPACE", "R", "P / ESC" };
 	glColor3f(0.55f, 0.55f, 0.62f);
-	DrawText(PX + 36, 282, "CONTROLS", GLUT_BITMAP_HELVETICA_12);
+	DrawText(PX + 36, PY + 225, "CONTROLS", GLUT_BITMAP_HELVETICA_12);
 	for (int i = 0; i < 4; i++) {
-		float y = 252 - i * 30;
+		float y = PY + 196 - i * 28;
 		glColor3f(0.80f, 0.80f, 0.86f);
 		DrawText(PX + 36, y + 7, what[i], GLUT_BITMAP_HELVETICA_12);
 		DrawKeycap(BAR_X, y, keys[i]);
@@ -60,7 +61,7 @@ void SettingsPanelDraw() {
 	DrawRectA(0, 0, WORLD_W, WORLD_H, 0, 0, 0, 0.72f);
 	DrawPanel(PX, PY, PW, PH);
 	glColor3f(0.95f, 0.65f, 0.15f);
-	DrawTextCentered(WORLD_W / 2, PY + PH - 45, "SETTINGS", GLUT_BITMAP_TIMES_ROMAN_24);
+	DrawTextCentered(WORLD_W / 2, PY + PH - 40, "SETTINGS", GLUT_BITMAP_TIMES_ROMAN_24);
 
 	DrawRow(ROW_MUSIC, "MUSIC");
 	DrawBar(ROW_Y[ROW_MUSIC], SettingsMusic());

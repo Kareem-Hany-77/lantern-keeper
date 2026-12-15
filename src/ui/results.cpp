@@ -9,6 +9,9 @@
 #include "text.h"
 #include "sound.h"
 
+static const float PW = 480, PH = 380;
+static const float PX = (WORLD_W - PW) / 2, PY = (WORLD_H - PH) / 2;
+
 static ResultInfo info;
 static ButtonList list;
 static const PanelAction *acts;
@@ -28,7 +31,7 @@ void ResultsOpen(const ResultInfo &r) {
 		if (!r.lastLevel) { labels = L_NEXT;  acts = A_NEXT;  n = 3; }
 		else              { labels = L_LAST; }
 	}
-	ListInit(list, labels, n, WORLD_W / 2, 150, 130, 40, 14, true);
+	ListInit(list, labels, n, WORLD_W / 2, PY + 46, 130, 38, 14, true);
 }
 
 static void Line(float y, const char *text, float shade = 0.9f) {
@@ -39,49 +42,49 @@ static void Line(float y, const char *text, float shade = 0.9f) {
 static void DrawWon() {
 	char buf[64];
 	glColor3f(0.45f, 0.95f, 0.55f);
-	DrawTextCentered(WORLD_W / 2, 450, info.lastLevel ? "ALL LEVELS COMPLETE!" : "LEVEL COMPLETE", GLUT_BITMAP_TIMES_ROMAN_24);
+	DrawTextCentered(WORLD_W / 2, PY + 328, info.lastLevel ? "ALL LEVELS COMPLETE!" : "LEVEL COMPLETE", GLUT_BITMAP_TIMES_ROMAN_24);
 	glColor3f(0.65f, 0.65f, 0.72f);
-	DrawTextCentered(WORLD_W / 2, 425, info.levelName ? info.levelName : "", GLUT_BITMAP_HELVETICA_12);
+	DrawTextCentered(WORLD_W / 2, PY + 303, info.levelName ? info.levelName : "", GLUT_BITMAP_HELVETICA_12);
 	for (int i = 0; i < 3; i++) {
 		if (i < info.stars) glColor3f(1.0f, 0.82f, 0.20f); else glColor3f(0.22f, 0.22f, 0.28f);
-		DrawStar(WORLD_W / 2 + (i - 1) * 58.0f, 380, 24);
+		DrawStar(WORLD_W / 2 + (i - 1) * 58.0f, PY + 260, 24);
 	}
-	sprintf(buf, "TIME      %d:%02d", info.seconds / 60, info.seconds % 60);   Line(330, buf);
-	sprintf(buf, "OIL LEFT      %d%%", info.oilPercent);                        Line(303, buf);
-	sprintf(buf, "OIL DROPS      %d / %d", info.dropsGot, info.dropsTotal);     Line(276, buf);
+	sprintf(buf, "TIME      %d:%02d", info.seconds / 60, info.seconds % 60);   Line(PY + 214, buf);
+	sprintf(buf, "OIL LEFT      %d%%", info.oilPercent);                        Line(PY + 188, buf);
+	sprintf(buf, "OIL DROPS      %d / %d", info.dropsGot, info.dropsTotal);     Line(PY + 162, buf);
 }
 
 static void DrawLost() {
 	char buf[64];
 	glColor3f(1.0f, 0.45f, 0.30f);
-	DrawTextCentered(WORLD_W / 2, 450, "YOUR LANTERN WENT OUT", GLUT_BITMAP_TIMES_ROMAN_24);
-	sprintf(buf, "The oil ran out after %d:%02d", info.seconds / 60, info.seconds % 60);   Line(385, buf);
-	sprintf(buf, "Oil drops collected: %d / %d", info.dropsGot, info.dropsTotal);          Line(352, buf);
+	DrawTextCentered(WORLD_W / 2, PY + 328, "YOUR LANTERN WENT OUT", GLUT_BITMAP_TIMES_ROMAN_24);
+	sprintf(buf, "The oil ran out after %d:%02d", info.seconds / 60, info.seconds % 60);   Line(PY + 266, buf);
+	sprintf(buf, "Oil drops collected: %d / %d", info.dropsGot, info.dropsTotal);          Line(PY + 234, buf);
 	glColor3f(0.6f, 0.6f, 0.66f);
-	DrawTextCentered(WORLD_W / 2, 300, "Tip: oil drops refill the lantern, and light freezes the shadows.", GLUT_BITMAP_HELVETICA_12);
+	DrawTextCentered(WORLD_W / 2, PY + 184, "Tip: oil drops refill the lantern, and light freezes the shadows.", GLUT_BITMAP_HELVETICA_12);
 }
 
 static void DrawSurvival() {
 	char buf[64];
 	glColor3f(1.0f, 0.55f, 0.30f);
 	sprintf(buf, "YOU SURVIVED  %d:%02d", info.seconds / 60, info.seconds % 60);
-	DrawTextCentered(WORLD_W / 2, 450, buf, GLUT_BITMAP_TIMES_ROMAN_24);
-	if (info.newBest) { glColor3f(1.0f, 0.85f, 0.25f);  DrawTextCentered(WORLD_W / 2, 395, "NEW BEST TIME!"); }
-	else { sprintf(buf, "Best time: %d:%02d", info.best / 60, info.best % 60);  Line(395, buf); }
-	sprintf(buf, "Danger level reached: %d", info.danger);                       Line(358, buf);
+	DrawTextCentered(WORLD_W / 2, PY + 328, buf, GLUT_BITMAP_TIMES_ROMAN_24);
+	if (info.newBest) { glColor3f(1.0f, 0.85f, 0.25f);  DrawTextCentered(WORLD_W / 2, PY + 272, "NEW BEST TIME!"); }
+	else { sprintf(buf, "Best time: %d:%02d", info.best / 60, info.best % 60);  Line(PY + 272, buf); }
+	sprintf(buf, "Danger level reached: %d", info.danger);                       Line(PY + 236, buf);
 	glColor3f(0.6f, 0.6f, 0.66f);
-	DrawTextCentered(WORLD_W / 2, 300, "Tip: hold your light on a shadow for 4 seconds to dissolve it.", GLUT_BITMAP_HELVETICA_12);
+	DrawTextCentered(WORLD_W / 2, PY + 184, "Tip: hold your light on a shadow for 4 seconds to dissolve it.", GLUT_BITMAP_HELVETICA_12);
 }
 
 void ResultsDraw() {
 	DrawRectA(0, 0, WORLD_W, WORLD_H, 0, 0, 0, 0.55f);
-	DrawPanel(160, 110, 480, 390);
+	DrawPanel(PX, PY, PW, PH);
 	if (info.kind == RESULT_WON)           DrawWon();
 	else if (info.kind == RESULT_LOST)     DrawLost();
 	else                                   DrawSurvival();
 	ListDraw(list);
 	glColor3f(0.5f, 0.5f, 0.56f);
-	DrawTextCentered(WORLD_W / 2, 125, "ARROWS + ENTER      R  retry      ESC  menu", GLUT_BITMAP_HELVETICA_12);
+	DrawTextCentered(WORLD_W / 2, PY + 16, "ARROWS + ENTER      R  retry      ESC  menu", GLUT_BITMAP_HELVETICA_12);
 }
 
 PanelAction ResultsKey(unsigned char key) {
