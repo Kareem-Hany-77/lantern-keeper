@@ -67,8 +67,12 @@ static void DrawShading(const Platform &p) {
 	DrawRectA(p.x + p.w - 2, p.y, 2, p.h, 0, 0, 0.05f, 0.35f);
 }
 
-void PlatformsDraw() {
+void PlatformsPreload() {
 	if (!rockTried) { rockTried = true;  rockTex = TextureLoad("assets/rock.tga", true); }
+}
+
+void PlatformsDraw() {
+	PlatformsPreload();
 	for (int i = 0; i < gPlatformCount; i++) {
 		const Platform &p = gPlatforms[i];
 		if (rockTex) { DrawRock(p);  DrawShading(p);  continue; }

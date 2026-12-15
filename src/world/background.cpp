@@ -53,8 +53,12 @@ static void DrawPicture() {
 	TextureOff();
 }
 
-void BackgroundDraw() {
+void BackgroundPreload() {
 	if (!bgTried) { bgTried = true;  bgTex = TextureLoad("assets/cave_bg.tga", false); }
+}
+
+void BackgroundDraw() {
+	BackgroundPreload();
 	if (bgTex) { DrawPicture();  return; }
 	DrawWallTiles();                 // picture missing: the old stone tiles
 	DrawStalactites();

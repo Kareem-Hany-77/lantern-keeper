@@ -13,22 +13,34 @@
 #include "window.h"
 #include "settings_panel.h"
 #include "video.h"
+#include "loading.h"
+#include "background.h"
+#include "platform.h"
 
-GameState gState = STATE_MENU;
+GameState gState = STATE_LOADING;
 GameMode  gMode  = MODE_SURVIVAL;
 int       gLevel = 1;
 
 // window pixels -> world coordinates (also handles the letterbox and fullscreen)
 static void ToWorld(int mx, int my, float &wx, float &wy) { WindowToWorld(mx, my, wx, wy); }
 
-void GameInit() {
-	InputInit();
-	ProgressLoad();
-	SettingsLoad();
-	MenuInit();
-	SoundInit();
-	SettingsApply();                    // saved volumes + fullscreen (needs the sound system running)
+// Startup work, one step per frame under the loading screen (bar = how many are done)
+static void StepSaves()  { ProgressLoad();  SettingsLoad(); }
+static void StepMenu()   { MenuInit(); }
+static void StepSound()  { SoundInit(); }              // decodes every wav: the slow one
+static void StepApply()  { SettingsApply(); }          // saved volumes + fullscreen (needs the sound system running)
+static void StepArt()    { BackgroundPreload();  PlatformsPreload(); }
+
+static void LoadingDone() {
 	SoundMusic(MUSIC_THEME);            // the cave theme plays under the menu
+	gState = STATE_MENU;
+}
+
+void GameInit() {
+	static const LoadStep steps[] = { StepSaves, StepMenu, StepSound, StepApply, StepArt };
+	InputInit();
+	gState = STATE_LOADING;
+	LoadingStart(steps, sizeof(steps) / sizeof(steps[0]), LoadingDone);
 }
 
 // Starts the run itself (gMode / gLevel are already set)
@@ -58,6 +70,7 @@ void GoToMenu() {
 void GameUpdate() {
 	if (gState == STATE_PLAYING) PlayUpdate();
 	if (gState == STATE_VIDEO)   VideoUpdate();
+	if (gState == STATE_LOADING) LoadingUpdate();
 }
 
 void GameDraw() {
@@ -66,6 +79,7 @@ void GameDraw() {
 		case STATE_LEVEL_SELECT: LevelSelectDraw(); break;
 		case STATE_PLAYING:      PlayDraw();        break;
 		case STATE_VIDEO:        VideoDraw();       break;
+		case STATE_LOADING:      LoadingDraw();     break;
 	}
 }
 

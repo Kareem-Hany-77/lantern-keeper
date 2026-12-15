@@ -6,6 +6,11 @@
 // so callers can fall back to drawing with plain shapes.
 unsigned int TextureLoad(const char *path, bool repeat);
 
+// Loads an ordinary picture (.jpg / .bmp / .gif) through Windows itself and squeezes it into a
+// texW x texH texture (powers of two). Drawn over a quad it looks the right shape again.
+// Returns 0 if the file is missing/unreadable.
+unsigned int TexturePictureLoad(const char *path, int texW, int texH);
+
 void TextureOn(unsigned int id);    // start drawing textured quads (glColor tints the picture)
 void TextureOff();
 

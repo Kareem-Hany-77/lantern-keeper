@@ -12,5 +12,6 @@ extern int      gPlatformCount;
 void PlatformsClear();
 void PlatformAdd(float x, float y, float w, float h);
 void PlatformsDraw();
+void PlatformsPreload();     // loads the rock texture now (the loading screen calls this)
 
 #endif

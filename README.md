@@ -94,3 +94,7 @@ enemy speeds, freeze distance, hit damage and knockback, star thresholds, surviv
 
 ## Not in v1 (planned for v2)
 Sound effects, music and an options menu with volume.
+
+## Loading screen
+
+On start the game shows `assets/loading.jpg` with a yellow loading bar (drawn in code, `src/ui/loading.cpp`) while it loads saves, sounds and textures, then fades into the menu. See `assets/README_loading.txt`.
