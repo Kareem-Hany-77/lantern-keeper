@@ -9,6 +9,7 @@
 static const float TILE = 40.0f;
 
 static const char *const *MapOf(int level) {
+	if (level < 0)  return BOSS_MAP;                   // final boss chamber
 	if (level == 0) return ARENA_MAP;                  // survival arena
 	if (level < 1 || level > LEVEL_COUNT) return 0;
 	return (level <= 5) ? LEVELS_1_5[level - 1] : LEVELS_6_10[level - 6];

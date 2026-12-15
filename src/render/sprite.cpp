@@ -44,6 +44,10 @@ static bool Palette(char c, float &r, float &g, float &b) {
 	case 'G': r = 0.80f; g = 0.90f; b = 0.97f; return true;   // ghost body
 	case 'Q': r = 0.52f; g = 0.64f; b = 0.82f; return true;   // ghost shade
 	case 'v': r = 0.17f; g = 0.08f; b = 0.26f; return true;
+	// boss volumetric shading
+	case 'z': r = 0.04f; g = 0.02f; b = 0.07f; return true;   // deepest core shadow
+	case 'D': r = 0.26f; g = 0.16f; b = 0.45f; return true;   // cloak shadow midtone
+	case 'I': r = 0.78f; g = 0.82f; b = 0.92f; return true;   // bright armor/horn rim
 	}
 	return false;
 }
