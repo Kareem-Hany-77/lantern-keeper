@@ -48,7 +48,7 @@ static void DrawLevelButton(int i) {
 	glColor3f(0.09f, 0.09f, 0.12f);                 // locked level
 	DrawRect(b.x, b.y, b.w, b.h);
 	glColor3f(0.35f, 0.35f, 0.42f);
-	DrawTextCentered(b.x + b.w / 2, b.y + b.h / 2 - 5, "LOCKED", GLUT_BITMAP_HELVETICA_12);
+	DrawTextMiddle(b.x + b.w / 2, b.y + b.h / 2, "LOCKED", GLUT_BITMAP_HELVETICA_12);
 	if (i == levelSel) {
 		glColor3f(0.85f, 0.50f, 0.10f);
 		glBegin(GL_LINE_LOOP);

@@ -26,7 +26,7 @@ void DrawButton(const Button &b, bool selected) {
 
 	// label
 	glColor3f(1, 1, 1);
-	DrawTextCentered(b.x + b.w / 2, b.y + b.h / 2 - 6, b.label);
+	DrawTextMiddle(b.x + b.w / 2, b.y + b.h / 2, b.label);
 }
 
 bool PointInButton(const Button &b, float px, float py) {
