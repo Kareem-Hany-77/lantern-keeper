@@ -19,6 +19,7 @@
 #include "boss.h"
 #include "oil.h"
 #include "hit_fx.h"
+#include "death_fx.h"
 #include "light.h"
 #include "survival.h"
 #include "hud.h"
@@ -34,6 +35,7 @@ static int    invuln = 0;            // frames of protection left after a hit
 static bool   paused = false, won = false, lost = false;
 static bool   inSettings = false;    // the settings panel is open over the pause panel
 static bool   inBoss = false, bossDone = false;
+static bool   dying = false;         // the lantern just went out: the death animation is playing
 static float  startX = 60, startY = 40;
 static int    runFrames = 0, dropsGot = 0, dropsTotal = 0;
 
@@ -52,6 +54,7 @@ static void StartBossFight() {
 	BossInit();
 	invuln = 0;  paused = won = lost = false;
 	inSettings = false;
+	dying = false;  DeathFxReset();
 	HitFxReset();
 	InputReset();
 }
@@ -71,6 +74,7 @@ void PlayInit(GameMode mode, int level) {
 	invuln = 0;  runFrames = 0;  dropsGot = 0;  dropsTotal = ObjectsOilCount();
 	paused = won = lost = false;
 	inSettings = false;
+	dying = false;  DeathFxReset();
 	HitFxReset();
 	InputReset();
 }
@@ -82,7 +86,7 @@ static void ShowResults() {
 	SoundMusic(gMode == MODE_SURVIVAL ? MUSIC_SURVIVAL : MUSIC_THEME);   // back after a video (no restart if it never stopped)
 	SoundMusicMood(won ? MOOD_LIFTED : MOOD_SINKING);          // the music opens, or it sinks
 	if (won) SoundPlay(SFX_LEVEL_WIN);
-	else     SoundPlay(SFX_LANTERN_OUT);                       // the flame dies as the panel opens
+	// (a lost run already played its sound during the death animation)
 	ResultsOpen(pendingResult);
 	gState = STATE_PLAYING;
 }
@@ -117,7 +121,12 @@ static void Finish(bool reachedDoor) {
 
 void PlayUpdate() {
 	if (paused || won || lost) return;
-	if (OilEmpty()) { Finish(false); return; }
+	if (dying) {                                         // the flame flares up, then shrinks away
+		HitFxUpdate();
+		if (DeathFxUpdate()) { dying = false;  Finish(false); }
+		return;
+	}
+	if (OilEmpty()) { dying = true;  DeathFxStart(LightX(), LightY());  return; }
 	runFrames++;
 
 	MovePlayer(player);
@@ -173,7 +182,10 @@ void PlayDraw() {
 	bool blink = invuln > 0 && (invuln / 5) % 2 == 0;     // flicker after a hit
 	if (!blink) PlayerDraw(player);
 
-	LightDraw(LightX(), LightY(), OilLightRadius());      // darkness + light
+	float lightR = OilLightRadius();
+	if (DeathFxActive()) lightR = DeathFxLightRadius(lightR);   // death animation: big, then small
+	LightDraw(LightX(), LightY(), lightR);                // darkness + light
+	DeathFxDraw();
 	DoorDrawGlow();                                       // exit beacon shines through the dark
 	EnemiesDrawEyes();                                    // eyes glow through the dark
 	if (inBoss) BossDrawGlow();

@@ -98,3 +98,9 @@ Sound effects, music and an options menu with volume.
 ## Loading screen
 
 On start the game shows `assets/loading.jpg` with a yellow loading bar (drawn in code, `src/ui/loading.cpp`) while it loads saves, sounds and textures, then fades into the menu. See `assets/README_loading.txt`.
+
+## Fonts, menu style and the death animation
+
+- Text is drawn from baked font pictures in `assets/fonts/` (Cinzel for titles and buttons, Alegreya Sans for small text, both SIL OFL, see `FONTS_LICENSE.txt`). To change the fonts run `tools/make_font_atlas.py` (instructions inside). If the pictures are missing the game falls back to the old GLUT fonts.
+- `src/ui/decor.cpp` holds the menu atmosphere (embers, vignette, lantern icon); `src/render/shapes.cpp` has the carved panel / chamfered button shapes.
+- `src/gameplay/death_fx.cpp` is the lantern death animation (flare, hold, shrink, dark, then the result panel). Timings are constants at the top of the file.

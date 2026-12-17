@@ -8,6 +8,7 @@
 #include "shapes.h"
 #include "text.h"
 #include "sound.h"
+#include "decor.h"
 
 static const float PW = 480, PH = 380;
 static const float PX = (WORLD_W - PW) / 2, PY = (WORLD_H - PH) / 2;
@@ -34,6 +35,15 @@ void ResultsOpen(const ResultInfo &r) {
 	ListInit(list, labels, n, WORLD_W / 2, PY + 46, 130, 38, 14, true);
 }
 
+// Panel heading: title font, shrunk to fit inside the panel
+static void Title(float y, const char *text) {
+	float size = 30, tracking = 3;
+	float w = TextWidthSized(text, size, true, tracking), room = PW - 70;
+	if (w > room) { size *= room / w;  tracking *= room / w; }
+	DrawTextSizedCentered(WORLD_W / 2, y, text, size, true, tracking);
+	DrawDivider(WORLD_W / 2, y - 14, 110);
+}
+
 static void Line(float y, const char *text, float shade = 0.9f) {
 	glColor3f(shade, shade, shade);
 	DrawTextCentered(WORLD_W / 2, y, text);
@@ -42,7 +52,7 @@ static void Line(float y, const char *text, float shade = 0.9f) {
 static void DrawWon() {
 	char buf[64];
 	glColor3f(0.45f, 0.95f, 0.55f);
-	DrawTextCentered(WORLD_W / 2, PY + 328, info.lastLevel ? "ALL LEVELS COMPLETE!" : "LEVEL COMPLETE", GLUT_BITMAP_TIMES_ROMAN_24);
+	Title(PY + 328, info.lastLevel ? "ALL LEVELS COMPLETE!" : "LEVEL COMPLETE");
 	glColor3f(0.65f, 0.65f, 0.72f);
 	DrawTextCentered(WORLD_W / 2, PY + 303, info.levelName ? info.levelName : "", GLUT_BITMAP_HELVETICA_12);
 	for (int i = 0; i < 3; i++) {
@@ -57,7 +67,7 @@ static void DrawWon() {
 static void DrawLost() {
 	char buf[64];
 	glColor3f(1.0f, 0.45f, 0.30f);
-	DrawTextCentered(WORLD_W / 2, PY + 328, "YOUR LANTERN WENT OUT", GLUT_BITMAP_TIMES_ROMAN_24);
+	Title(PY + 328, "YOUR LANTERN WENT OUT");
 	sprintf(buf, "The oil ran out after %d:%02d", info.seconds / 60, info.seconds % 60);   Line(PY + 266, buf);
 	sprintf(buf, "Oil drops collected: %d / %d", info.dropsGot, info.dropsTotal);          Line(PY + 234, buf);
 	glColor3f(0.6f, 0.6f, 0.66f);
@@ -68,7 +78,7 @@ static void DrawSurvival() {
 	char buf[64];
 	glColor3f(1.0f, 0.55f, 0.30f);
 	sprintf(buf, "YOU SURVIVED  %d:%02d", info.seconds / 60, info.seconds % 60);
-	DrawTextCentered(WORLD_W / 2, PY + 328, buf, GLUT_BITMAP_TIMES_ROMAN_24);
+	Title(PY + 328, buf);
 	if (info.newBest) { glColor3f(1.0f, 0.85f, 0.25f);  DrawTextCentered(WORLD_W / 2, PY + 272, "NEW BEST TIME!"); }
 	else { sprintf(buf, "Best time: %d:%02d", info.best / 60, info.best % 60);  Line(PY + 272, buf); }
 	sprintf(buf, "Danger level reached: %d", info.danger);                       Line(PY + 236, buf);

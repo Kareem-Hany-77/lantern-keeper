@@ -2,6 +2,7 @@
 #include <gl/gl.h>
 #include <gl/glut.h>
 #include <stdio.h>
+#include <math.h>
 #include "menu.h"
 #include "game.h"
 #include "config.h"
@@ -11,6 +12,7 @@
 #include "progress.h"
 #include "level_data.h"
 #include "sound.h"
+#include "decor.h"
 
 static Button levelButtons[LEVEL_COUNT];
 static char   levelLabels[LEVEL_COUNT][4];
@@ -33,44 +35,72 @@ void LevelSelectOpen() {
 	gState = STATE_LEVEL_SELECT;
 }
 
+// A small padlock for levels that are not open yet
+static void DrawPadlock(float cx, float cy) {
+	glColor3f(0.40f, 0.38f, 0.45f);
+	glLineWidth(3.0f);
+	glBegin(GL_LINE_STRIP);                                   // the shackle
+	for (int i = 0; i <= 12; i++) {
+		float a = 3.14159f * i / 12;
+		glVertex2f(cx + cosf(a) * 8, cy + 6 + sinf(a) * 9);
+	}
+	glEnd();
+	glLineWidth(1.0f);
+	DrawRect(cx - 12, cy - 12, 24, 18);                       // the body
+	glColor3f(0.16f, 0.15f, 0.20f);
+	DrawRect(cx - 2, cy - 7, 4, 8);                           // keyhole
+}
+
 static void DrawLevelButton(int i) {
 	const Button &b = levelButtons[i];
+	float cx = b.x + b.w / 2, cy = b.y + b.h / 2, t = UiTime();
+	bool sel = (i == levelSel);
 	if (ProgressIsUnlocked(i + 1)) {
-		DrawButton(b, i == levelSel);
-		if (ProgressIsDone(i + 1)) {                // stars earned on this level
+		if (sel) {
+			float pulse = 0.85f + 0.15f * sinf(t * 4.0f);
+			DrawGlow(cx, cy, b.w * 0.95f, b.h * 0.95f, 1.0f, 0.55f, 0.12f, 0.24f * pulse);
+			const float top[4] = { 1.00f, 0.66f, 0.20f, 1.0f }, bot[4] = { 0.72f, 0.33f, 0.08f, 1.0f };
+			DrawChamfered(b.x, b.y, b.w, b.h, 14, top, bot);
+			DrawChamferedOutline(b.x, b.y, b.w, b.h, 14, 1.0f, 0.90f, 0.55f, 1.0f, 2.0f);
+		} else {
+			const float top[4] = { 0.20f, 0.20f, 0.29f, 0.94f }, bot[4] = { 0.09f, 0.09f, 0.14f, 0.94f };
+			DrawChamfered(b.x, b.y, b.w, b.h, 14, top, bot);
+			DrawChamferedOutline(b.x, b.y, b.w, b.h, 14, 0.62f, 0.50f, 0.34f, 0.8f, 1.5f);
+		}
+		if (sel) glColor3f(1.0f, 0.98f, 0.90f); else glColor3f(0.94f, 0.88f, 0.76f);
+		DrawTextSizedMiddle(cx, b.y + b.h * 0.60f, b.label, 44, true, 0);          // the level number
+		if (ProgressIsDone(i + 1)) {                                               // stars earned on this level
 			for (int s = 0; s < 3; s++) {
-				if (s < ProgressStars(i + 1)) glColor3f(1.0f, 0.82f, 0.20f); else glColor3f(0.25f, 0.25f, 0.30f);
-				DrawStar(b.x + b.w / 2 + (s - 1) * 26.0f, b.y + 17, 9);
+				if (s < ProgressStars(i + 1)) glColor3f(1.0f, 0.82f, 0.20f);
+				else if (sel)                 glColor3f(0.55f, 0.28f, 0.08f);       // empty star on the lit card
+				else                          glColor3f(0.27f, 0.27f, 0.34f);
+				DrawStar(cx + (s - 1) * 26.0f, b.y + 18, 9);
 			}
 		}
 		return;
 	}
-	glColor3f(0.09f, 0.09f, 0.12f);                 // locked level
-	DrawRect(b.x, b.y, b.w, b.h);
-	glColor3f(0.35f, 0.35f, 0.42f);
-	DrawTextMiddle(b.x + b.w / 2, b.y + b.h / 2, "LOCKED", GLUT_BITMAP_HELVETICA_12);
-	if (i == levelSel) {
-		glColor3f(0.85f, 0.50f, 0.10f);
-		glBegin(GL_LINE_LOOP);
-			glVertex2f(b.x, b.y);  glVertex2f(b.x + b.w, b.y);
-			glVertex2f(b.x + b.w, b.y + b.h);  glVertex2f(b.x, b.y + b.h);
-		glEnd();
-	}
+	const float top[4] = { 0.10f, 0.10f, 0.14f, 0.92f }, bot[4] = { 0.06f, 0.06f, 0.09f, 0.92f };   // locked level
+	DrawChamfered(b.x, b.y, b.w, b.h, 14, top, bot);
+	DrawChamferedOutline(b.x, b.y, b.w, b.h, 14, sel ? 0.85f : 0.30f, sel ? 0.50f : 0.28f, sel ? 0.10f : 0.30f, 0.9f, sel ? 2.0f : 1.0f);
+	DrawPadlock(cx, cy + 4);
 }
 
 void LevelSelectDraw() {
-	glColor3f(0.95f, 0.65f, 0.15f);
-	DrawTextCentered(WORLD_W / 2, 465, "SELECT LEVEL", GLUT_BITMAP_TIMES_ROMAN_24);
+	float t = UiTime();
+	DrawMenuAmbience(t);
+
+	DrawTitleGlow(WORLD_W / 2, 440, "SELECT LEVEL", 44, 6, t);
+	DrawDivider(WORLD_W / 2, 422, 180);
 	for (int i = 0; i < LEVEL_COUNT; i++) DrawLevelButton(i);
 
 	char buf[64];                                   // name of the highlighted level
 	if (ProgressIsUnlocked(levelSel + 1)) sprintf(buf, "%d  -  %s", levelSel + 1, LEVEL_NAMES[levelSel]);
 	else sprintf(buf, "Locked  -  finish level %d first", levelSel);
-	glColor3f(0.90f, 0.90f, 0.90f);
-	DrawTextCentered(WORLD_W / 2, 112, buf);
+	glColor3f(0.96f, 0.90f, 0.78f);
+	DrawTextSizedCentered(WORLD_W / 2, 108, buf, 26, true, 2);
 
-	glColor3f(0.5f, 0.5f, 0.5f);
-	DrawTextCentered(WORLD_W / 2, 50, "ARROWS + ENTER  or  mouse   |   ESC = back   |   U = unlock all (testing)");
+	glColor3f(0.58f, 0.54f, 0.50f);
+	DrawTextCentered(WORLD_W / 2, 52, "ARROWS + ENTER      or      mouse          |          ESC  =  back", GLUT_BITMAP_HELVETICA_12);
 }
 
 static void StartSelected(int i) {

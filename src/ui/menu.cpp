@@ -9,6 +9,8 @@
 #include "text.h"
 #include "sound.h"
 #include "settings_panel.h"
+#include "shapes.h"
+#include "decor.h"
 
 const int MENU_COUNT = 3;
 static Button menuButtons[MENU_COUNT];
@@ -22,7 +24,7 @@ void MenuInit() {
 	for (int i = 0; i < MENU_COUNT; i++) {
 		menuButtons[i].w = 260; menuButtons[i].h = 54;
 		menuButtons[i].x = WORLD_W / 2 - 130;
-		menuButtons[i].y = 295 - i * 78;
+		menuButtons[i].y = 228 - i * 72;
 	}
 	LevelSelectInit();
 }
@@ -35,15 +37,19 @@ static void MenuActivate(int i) {
 }
 
 void MenuDraw() {
-	glColor3f(0.95f, 0.65f, 0.15f);
-	DrawTextCentered(WORLD_W / 2, 445, "LANTERN KEEPER", GLUT_BITMAP_TIMES_ROMAN_24);
-	glColor3f(0.6f, 0.6f, 0.65f);
-	DrawTextCentered(WORLD_W / 2, 410, "Platformer where light is your health");
+	float t = UiTime();
+	DrawMenuAmbience(t);
+
+	DrawLantern(WORLD_W / 2, 458, 0.72f, t);                               // the lantern hanging over the title
+	DrawTitleGlow(WORLD_W / 2, 368, "LANTERN KEEPER", 62, 7, t);
+	DrawDivider(WORLD_W / 2, 346, 230);
+	glColor3f(0.78f, 0.72f, 0.64f);
+	DrawTextCentered(WORLD_W / 2, 318, "Platformer where light is your health");
 
 	for (int i = 0; i < MENU_COUNT; i++) DrawButton(menuButtons[i], i == menuSel);
 
-	glColor3f(0.5f, 0.5f, 0.5f);
-	DrawTextCentered(WORLD_W / 2, 55, "UP/DOWN + ENTER  or  mouse");
+	glColor3f(0.58f, 0.54f, 0.50f);
+	DrawTextCentered(WORLD_W / 2, 40, "UP / DOWN  +  ENTER      or      mouse", GLUT_BITMAP_HELVETICA_12);
 	if (inSettings) SettingsPanelDraw();
 }
 

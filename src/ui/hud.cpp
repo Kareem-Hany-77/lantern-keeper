@@ -37,8 +37,8 @@ void HudDraw(const char *title, const char *subtitle) {
 	DrawRectA(0, WORLD_H - 50, WORLD_W, 50, 0, 0, 0, 0.55f);        // top bar
 	DrawRectA(0, WORLD_H - 52, WORLD_W, 2, 0.95f, 0.60f, 0.15f, 0.8f);
 	glColor3f(1.0f, 0.78f, 0.35f);
-	DrawText(18, WORLD_H - 27, title, GLUT_BITMAP_TIMES_ROMAN_24);
-	glColor3f(0.72f, 0.72f, 0.80f);
-	DrawText(18, WORLD_H - 44, subtitle, GLUT_BITMAP_HELVETICA_12);
+	DrawTextSized(18, WORLD_H - 25, title, 25, true, 2.0f);
+	glColor3f(0.78f, 0.76f, 0.84f);
+	DrawTextSized(18, WORLD_H - 44, subtitle, 16, false, 0.5f);
 	OilBar();
 }

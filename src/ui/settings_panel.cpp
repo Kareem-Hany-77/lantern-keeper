@@ -9,11 +9,12 @@
 #include "text.h"
 #include "ui.h"
 #include "sound.h"
+#include "decor.h"
 
 // Layout (world units, centred in WORLD_W x WORLD_H)
 static const float PW = 420, PH = 470;
 static const float PX = (WORLD_W - PW) / 2, PY = (WORLD_H - PH) / 2;
-static const float ROW_X = PX + 16, ROW_W = PW - 32, ROW_H = 38;     // one selectable row
+static const float ROW_X = PX + 22, ROW_W = PW - 44, ROW_H = 38;     // one selectable row
 static const float ROW_Y[3] = { PY + 360, PY + 310, PY + 260 };      // music, effects, fullscreen
 static const float BAR_X = PX + 200, BAR_BLOCK = 13, BAR_GAP = 2;    // 10 blocks make the volume bar
 static const float BAR_W = VOLUME_STEPS * (BAR_BLOCK + BAR_GAP);
@@ -29,27 +30,34 @@ void SettingsPanelOpen() {
 }
 
 static void DrawBar(float y, int value) {
+	const float onTop[4]  = { 1.00f, 0.78f, 0.28f, 1.0f }, onBot[4]  = { 0.85f, 0.45f, 0.10f, 1.0f };
+	const float offTop[4] = { 0.22f, 0.22f, 0.30f, 1.0f }, offBot[4] = { 0.12f, 0.12f, 0.18f, 1.0f };
 	for (int i = 0; i < VOLUME_STEPS; i++) {
-		if (i < value) glColor3f(0.95f, 0.60f, 0.15f);
-		else           glColor3f(0.22f, 0.22f, 0.30f);
-		DrawRect(BAR_X + i * (BAR_BLOCK + BAR_GAP), y + 10, BAR_BLOCK, 20);
+		float x = BAR_X + i * (BAR_BLOCK + BAR_GAP);
+		if (i < value) DrawChamfered(x, y + 10, BAR_BLOCK, 20, 2.5f, onTop, onBot);
+		else           DrawChamfered(x, y + 10, BAR_BLOCK, 20, 2.5f, offTop, offBot);
 	}
 }
 
 static void DrawRow(int row, const char *label) {
 	float y = ROW_Y[row];
-	if (sel == row) DrawRectA(ROW_X, y, ROW_W, ROW_H, 0.85f, 0.50f, 0.10f, 0.22f);
-	glColor3f(0.92f, 0.92f, 0.96f);
+	if (sel == row) {
+		const float top[4] = { 0.95f, 0.55f, 0.12f, 0.30f }, bot[4] = { 0.60f, 0.30f, 0.05f, 0.16f };
+		DrawChamfered(ROW_X, y, ROW_W, ROW_H, 8, top, bot);
+		DrawChamferedOutline(ROW_X, y, ROW_W, ROW_H, 8, 0.95f, 0.65f, 0.25f, 0.8f, 1.5f);
+	}
+	glColor3f(0.96f, 0.91f, 0.80f);
 	DrawText(PX + 36, y + 14, label, GLUT_BITMAP_HELVETICA_12);
 }
 
 static void ControlsBox() {
 	static const char *what[4] = { "MOVE", "JUMP", "RESTART", "PAUSE" };
 	static const char *keys[4] = { "ARROWS / A D", "SPACE", "R", "P / ESC" };
-	glColor3f(0.55f, 0.55f, 0.62f);
-	DrawText(PX + 36, PY + 225, "CONTROLS", GLUT_BITMAP_HELVETICA_12);
+	DrawDivider(PX + PW / 2, PY + 245, PW / 2 - 28);
+	glColor3f(0.80f, 0.62f, 0.32f);
+	DrawTextSized(PX + 36, PY + 223, "CONTROLS", 15, true, 2);
 	for (int i = 0; i < 4; i++) {
-		float y = PY + 196 - i * 28;
+		float y = PY + 190 - i * 28;
 		glColor3f(0.80f, 0.80f, 0.86f);
 		DrawText(PX + 36, y + 7, what[i], GLUT_BITMAP_HELVETICA_12);
 		DrawKeycap(BAR_X, y, keys[i]);
@@ -60,8 +68,9 @@ void SettingsPanelDraw() {
 	char text[16];
 	DrawRectA(0, 0, WORLD_W, WORLD_H, 0, 0, 0, 0.72f);
 	DrawPanel(PX, PY, PW, PH);
-	glColor3f(0.95f, 0.65f, 0.15f);
-	DrawTextCentered(WORLD_W / 2, PY + PH - 40, "SETTINGS", GLUT_BITMAP_TIMES_ROMAN_24);
+	glColor3f(1.0f, 0.72f, 0.25f);
+	DrawTextSizedCentered(WORLD_W / 2, PY + PH - 48, "SETTINGS", 32, true, 4);
+	DrawDivider(WORLD_W / 2, PY + PH - 62, 100);
 
 	DrawRow(ROW_MUSIC, "MUSIC");
 	DrawBar(ROW_Y[ROW_MUSIC], SettingsMusic());
@@ -74,8 +83,8 @@ void SettingsPanelDraw() {
 	DrawText(BAR_X + BAR_W + 10, ROW_Y[ROW_SFX] + 14, text, GLUT_BITMAP_HELVETICA_12);
 
 	DrawRow(ROW_FULLSCREEN, "FULLSCREEN  (F11)");
-	glColor3f(SettingsFullscreen() ? 0.95f : 0.6f, SettingsFullscreen() ? 0.60f : 0.6f, SettingsFullscreen() ? 0.15f : 0.65f);
-	DrawText(BAR_X, ROW_Y[ROW_FULLSCREEN] + 14, SettingsFullscreen() ? "ON" : "OFF", GLUT_BITMAP_HELVETICA_12);
+	if (SettingsFullscreen()) glColor3f(1.0f, 0.75f, 0.25f); else glColor3f(0.55f, 0.53f, 0.60f);
+	DrawTextSized(BAR_X, ROW_Y[ROW_FULLSCREEN] + 12, SettingsFullscreen() ? "ON" : "OFF", 19, true, 2);
 
 	ControlsBox();
 	DrawButton(back, sel == ROW_BACK);
