@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <string.h>
+#include <math.h>
 #include "mixer.h"
 
 // The voice table and the mixing loop. Everything the game plays lives here:
@@ -9,16 +10,23 @@
 static const float LP_COEF   = 0.18f;   // one-pole pivot at about 1.4 kHz
 static const float SLEW_GAIN = 1.10f;   // full-scale gain change per second
 static const float SLEW_TONE = 1.60f;   // tone units per second
+static const float SLEW_WATER = 2.50f;  // underwater amount per second (0 -> 1 in 0.4 s)
+static const float WATER_COEF = 0.045f; // the extra dull filter at full underwater, about 300 Hz
+static const float WATER_SLOW = 0.50f;  // speed at full underwater (half speed = one octave down)
+static const float WATER_WOBBLE = 0.012f; // +-1.2 % speed wobble, 3 times a second
 
 struct Voice {
 	const short *data;      // the samples, owned by sound.cpp
 	int   frames;           // how long it is
 	int   channels;         // 1 (effects) or 2 (music)
-	int   pos;              // where the voice is now
+	double pos;             // where the voice is now (a fraction, because the speed can change)
 	float gain, gainTarget;
 	float muffle, muffleTarget;   // 0..1, darkens
 	float open, openTarget;       // 0..1, brightens
 	float lpL, lpR;               // one-pole state, per channel
+	float water, waterTarget;     // 0..1 underwater: slower, duller, wobbling
+	float wLpL, wLpR;             // the extra dull filter's state
+	double wobble;                // wobble phase
 	bool  loop, active;
 	int   tag;              // who started it, so it can be stopped or shaped
 };
@@ -57,6 +65,9 @@ bool MixerPlay(const short *samples, int frames, int channels, bool loop, float 
 	v.muffle = v.muffleTarget = 0.0f;
 	v.open = v.openTarget = 0.0f;
 	v.lpL = v.lpR = 0.0f;
+	v.water = v.waterTarget = 0.0f;
+	v.wLpL = v.wLpR = 0.0f;
+	v.wobble = 0.0;
 	v.active = true;
 	LeaveCriticalSection(&voicesLock);
 	return true;
@@ -77,6 +88,16 @@ void MixerSetGain(int tag, float gain) {
 	EnterCriticalSection(&voicesLock);
 	for (int i = 0; i < MIX_MAX_VOICES; i++)
 		if (voices[i].active && voices[i].tag == tag) voices[i].gainTarget = gain;
+	LeaveCriticalSection(&voicesLock);
+}
+
+void MixerSetWater(int tag, float amount) {
+	if (amount < 0) amount = 0;
+	if (amount > 1) amount = 1;
+	if (!lockReady) return;
+	EnterCriticalSection(&voicesLock);
+	for (int i = 0; i < MIX_MAX_VOICES; i++)
+		if (voices[i].active && voices[i].tag == tag) voices[i].waterTarget = amount;
 	LeaveCriticalSection(&voicesLock);
 }
 
@@ -101,6 +122,7 @@ void MixerMixFrames(short *out, int frames) {
 	LockInit();
 	const float gStep = SLEW_GAIN * frames / MIX_RATE;
 	const float tStep = SLEW_TONE * frames / MIX_RATE;
+	const float wStep = SLEW_WATER * frames / MIX_RATE;
 	EnterCriticalSection(&voicesLock);
 	for (int i = 0; i < MIX_MAX_VOICES; i++) {
 		Voice &v = voices[i];
@@ -108,24 +130,40 @@ void MixerMixFrames(short *out, int frames) {
 		Approach(v.gain, v.gainTarget, gStep);        // eased once per block, 12 ms apart
 		Approach(v.muffle, v.muffleTarget, tStep);
 		Approach(v.open, v.openTarget, tStep);
+		Approach(v.water, v.waterTarget, wStep);
 		const float shape = v.open - v.muffle;        // > 0 brighter, < 0 darker
+		// speed for this block: slower and wobbling when underwater, exactly 1 otherwise
+		v.wobble += 6.2831853 * 3.0 * frames / MIX_RATE;
+		const double rate = 1.0 - (1.0 - WATER_SLOW) * v.water + WATER_WOBBLE * v.water * sin(v.wobble);
+		const float wCoef = 0.18f + (WATER_COEF - 0.18f) * v.water;   // used only while v.water > 0
 		for (int f = 0; f < frames; f++) {
 			if (v.pos >= v.frames) {
 				if (!v.loop) { v.active = false; break; }
-				v.pos = 0;
+				v.pos -= v.frames;
 			}
-			const short *s = v.data + (size_t)v.pos * (size_t)v.channels;
-			float xl = s[0] * v.gain;
-			float xr = (v.channels == 2 ? s[1] : s[0]) * v.gain;
+			int i0 = (int)v.pos;
+			float frac = (float)(v.pos - i0);
+			int i1 = i0 + 1;
+			if (i1 >= v.frames) i1 = v.loop ? 0 : i0;
+			const short *s0 = v.data + (size_t)i0 * (size_t)v.channels;
+			const short *s1 = v.data + (size_t)i1 * (size_t)v.channels;
+			float xl = (s0[0] + (s1[0] - s0[0]) * frac) * v.gain;
+			float xr = (v.channels == 2 ? (s0[1] + (s1[1] - s0[1]) * frac) : (s0[0] + (s1[0] - s0[0]) * frac)) * v.gain;
 			if (shape != 0.0f) {                      // one pole, then tilt around it
 				v.lpL += LP_COEF * (xl - v.lpL);
 				v.lpR += LP_COEF * (xr - v.lpR);
 				xl += shape * (xl - v.lpL);
 				xr += shape * (xr - v.lpR);
 			}
+			if (v.water > 0.0f) {                     // underwater: a second, lower filter fades in
+				v.wLpL += wCoef * (xl - v.wLpL);
+				v.wLpR += wCoef * (xr - v.wLpR);
+				xl += v.water * (v.wLpL - xl);
+				xr += v.water * (v.wLpR - xr);
+			}
 			mixBuf[f * 2]     += (int)xl;
 			mixBuf[f * 2 + 1] += (int)xr;
-			v.pos++;
+			v.pos += rate;
 		}
 	}
 	LeaveCriticalSection(&voicesLock);

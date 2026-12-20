@@ -30,6 +30,8 @@ void SoundInit();                   // call once at startup; silent if a file is
 void SoundPlay(SoundId id);         // one-shot effect
 void SoundMusic(MusicTrack track);  // switch the looping track (same track = no restart)
 void SoundMusicMood(MusicMood mood); // eased over about half a second
+// The music slows down and sinks underwater (the lantern is dying). false brings it back.
+void SoundMusicUnderwater(bool on);
 void SoundSetMusicGain(float gain);  // 0..1, ready for a volume menu
 void SoundSetSfxGain(float gain);
 

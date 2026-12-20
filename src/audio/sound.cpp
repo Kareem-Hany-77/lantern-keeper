@@ -34,6 +34,7 @@ static MusicTrack current   = MUSIC_NONE;
 static float moodGain   = 1.0f;
 static float moodMuffle = 0.0f;
 static float moodOpen   = 0.0f;
+static bool  underwater = false;
 
 void SoundInit() {
 	MixerInit();
@@ -62,6 +63,7 @@ void SoundMusic(MusicTrack track) {
 	MixerPlay(music[track].samples, music[track].frames, music[track].channels, true,
 	          musicGain * moodGain, MIX_TAG_MUSIC);
 	MixerSetShape(MIX_TAG_MUSIC, moodMuffle, moodOpen);
+	MixerSetWater(MIX_TAG_MUSIC, underwater ? 1.0f : 0.0f);
 }
 
 void SoundMusicMood(MusicMood mood) {
@@ -70,6 +72,11 @@ void SoundMusicMood(MusicMood mood) {
 	if (mood == MOOD_LIFTED)  { moodGain = 1.05f;  moodOpen   = 0.50f; }   // the light coming back
 	MixerSetGain(MIX_TAG_MUSIC, musicGain * moodGain);
 	MixerSetShape(MIX_TAG_MUSIC, moodMuffle, moodOpen);
+}
+
+void SoundMusicUnderwater(bool on) {
+	underwater = on;
+	MixerSetWater(MIX_TAG_MUSIC, on ? 1.0f : 0.0f);
 }
 
 void SoundSetMusicGain(float gain) {

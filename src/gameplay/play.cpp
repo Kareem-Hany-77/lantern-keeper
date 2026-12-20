@@ -120,12 +120,11 @@ static void Finish(bool reachedDoor) {
 }
 
 void PlayUpdate() {
-	if (paused || won || lost) return;
-	if (dying) {                                         // the flame flares up, then shrinks away
-		HitFxUpdate();
+	if (!paused && DeathFxActive()) {                    // the death animation keeps playing even once the result panel is open
 		if (DeathFxUpdate()) { dying = false;  Finish(false); }
-		return;
 	}
+	if (paused || won || lost) return;
+	if (dying) { HitFxUpdate();  return; }               // the world is frozen while the lantern dies
 	if (OilEmpty()) { dying = true;  DeathFxStart(LightX(), LightY());  return; }
 	runFrames++;
 

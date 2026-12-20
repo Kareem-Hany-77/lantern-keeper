@@ -65,6 +65,7 @@ void StartGame(GameMode mode, int level) {
 void GoToMenu() {
 	SoundMusic(MUSIC_THEME);
 	SoundMusicMood(MOOD_NORMAL);        // leaving a results panel puts the music back
+	SoundMusicUnderwater(false);
 	gState = STATE_MENU;
 }
 

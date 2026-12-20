@@ -32,6 +32,11 @@ void MixerSetGain(int tag, float gain);
 // one-pole filter per voice, so the cost is two multiplies a sample.
 void MixerSetShape(int tag, float muffle, float open);
 
+// "Underwater" 0..1 for every voice carrying a tag: the sound slows down (down to half speed, so
+// the pitch sinks an octave), goes dull and wobbles a little. Eased over about 0.4 s, and back
+// the same way when it returns to 0. Used on the music when the lantern dies.
+void MixerSetWater(int tag, float amount);
+
 // Renders the next "frames" of the mix (frames <= MIX_CHUNK). The output thread
 // calls this; the offline test harness calls it directly.
 const int MIX_CHUNK = 512;

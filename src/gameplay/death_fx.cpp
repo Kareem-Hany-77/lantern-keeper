@@ -8,10 +8,19 @@
 
 // ---- timing (frames, 60 per second) ----
 static const int   FLARE  = 30;          // the flame swells up
-static const int   HOLD   = 10;          // stays big, flickering
-static const int   SHRINK = 56;          // collapses
-static const int   DARK   = 14;          // pitch dark, then the panel
+static const int   HOLD   = 8;           // stays big, flickering
+static const int   SHRINK = 52;          // collapses
+static const int   DARK   = 12;          // pitch dark
 static const int   TOTAL  = FLARE + HOLD + SHRINK + DARK;
+
+// The sound and the panel are tied to the moment the circle is biggest, so you SEE it and HEAR it together:
+//   frame 0        circle starts growing, music slows and sinks underwater straight away
+//   frame SFX_AT   the death sound starts (it needs ~3 frames to come out of the speakers: it lands at the peak)
+//   frame IMPACT   the circle is at full size: flash + shock ring
+//   frame PANEL_AT the result panel opens; the fire keeps collapsing behind it
+static const int   SFX_AT   = 28;
+static const int   IMPACT   = 31;
+static const int   PANEL_AT = 34;
 static const float PEAK   = 400.0f;      // light radius at the biggest
 static const float DARK_ALPHA = 0.86f;   // how dark the cave stays under the result panel
 static const int   SPARKS = 28;
@@ -26,16 +35,22 @@ static float Hash(int a, int b) {
 	return (h & 1023) / 1023.0f;
 }
 
-void DeathFxStart(float x, float y) { active = true;  finished = false;  frame = 0;  cx = x;  cy = y; }
-void DeathFxReset()                 { active = false;  finished = false;  frame = 0; }
+void DeathFxStart(float x, float y) {
+	active = true;  finished = false;  frame = 0;  cx = x;  cy = y;
+	SoundMusicUnderwater(true);               // the music slows and sinks the moment the circle appears
+}
+void DeathFxReset() {
+	active = false;  finished = false;  frame = 0;
+	SoundMusicUnderwater(false);              // new run: the music comes back up
+}
 bool DeathFxActive()                { return active || finished; }
 
 bool DeathFxUpdate() {
 	if (!active) return false;
 	frame++;
-	if (frame == FLARE + HOLD) SoundPlay(SFX_LANTERN_OUT);        // the flame dies as it starts to shrink
-	if (frame >= TOTAL) { active = false;  finished = true;  return true; }
-	return false;
+	if (frame == SFX_AT) SoundPlay(SFX_LANTERN_OUT);              // the death sound, landing on the circle's peak
+	if (frame >= TOTAL) { active = false;  finished = true; }
+	return frame == PANEL_AT;                                      // time to open the result panel
 }
 
 // 0..1 how strong the fire is at this moment
@@ -109,7 +124,31 @@ void DeathFxDraw() {
 		glDisable(GL_BLEND);
 	}
 
-	if (frame < 8) DrawRectA(0, 0, WORLD_W, WORLD_H, 1.0f, 0.85f, 0.55f, 0.30f * (1.0f - frame / 8.0f));   // a quick flash as it flares
+	if (frame < 8) DrawRectA(0, 0, WORLD_W, WORLD_H, 1.0f, 0.85f, 0.55f, 0.18f * (1.0f - frame / 8.0f));   // a quick flash as it flares
+	if (frame >= IMPACT && frame < IMPACT + 7)                                                             // bigger flash on the bang
+		DrawRectA(0, 0, WORLD_W, WORLD_H, 1.0f, 0.88f, 0.60f, 0.26f * (1.0f - (frame - IMPACT) / 7.0f));
+	if (frame >= IMPACT && frame < IMPACT + 26) {                                                          // shock ring rushing outward
+		float t = (float)(frame - IMPACT) / 26.0f;
+		float r = R * 0.5f + t * PEAK * 1.25f, a = 0.75f * (1.0f - t) * (1.0f - t), th = 9.0f + 10.0f * t;
+		glEnable(GL_BLEND);
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+		glBegin(GL_TRIANGLE_STRIP);
+		for (int i = 0; i <= 56; i++) {
+			float ang = i * 6.2831853f / 56;
+			glColor4f(1.0f, 0.62f, 0.18f, 0.0f);  glVertex2f(cx + cosf(ang) * (r - th), cy + sinf(ang) * (r - th));
+			glColor4f(1.0f, 0.85f, 0.50f, a);     glVertex2f(cx + cosf(ang) * r,        cy + sinf(ang) * r);
+		}
+		glEnd();
+		glBegin(GL_TRIANGLE_STRIP);
+		for (int i = 0; i <= 56; i++) {
+			float ang = i * 6.2831853f / 56;
+			glColor4f(1.0f, 0.85f, 0.50f, a);     glVertex2f(cx + cosf(ang) * r,        cy + sinf(ang) * r);
+			glColor4f(1.0f, 0.45f, 0.10f, 0.0f);  glVertex2f(cx + cosf(ang) * (r + th), cy + sinf(ang) * (r + th));
+		}
+		glEnd();
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+		glDisable(GL_BLEND);
+	}
 
 	if (frame >= FLARE + HOLD + SHRINK - 6) {                                  // the last of the light is gone: settle into the dark
 		float t = (float)(frame - (FLARE + HOLD + SHRINK - 6)) / (DARK + 6);
