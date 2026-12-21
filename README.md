@@ -1,106 +1,245 @@
-# Lantern Keeper
+<div align="center">
 
-A 2D cave platformer written in C++ with OpenGL (GLUT). Your lantern is your health:
-the oil burns down, the light shrinks, and shadow creatures freeze while inside your light
-(but they still hurt if you touch them).
+<img src="assets/loading.jpg" alt="Lantern Keeper - the fire remembers" width="100%">
 
-## Game modes
-- **Survival** - one endless room. Oil drops and enemies keep spawning and the danger rises
-  every 20 seconds. Oil is only visible near your light, so you have to search for it. Hold your light on an enemy for 4 seconds to dissolve it. Touching any enemy costs oil, knocks you back and flashes red. Your best time is saved.
-- **Levels** - 10 hand-made levels. Reach the glowing exit door before the oil runs out.
-  Finish with 60% oil for 3 stars (30% for 2). Finishing a level unlocks the next one.
+# 🏮 LANTERN KEEPER 🏮
 
-## Controls
-| Key | Action |
+### *The fire remembers.*
+
+A hand-built 2D cave platformer in **C++ / OpenGL**.
+Carry the last lantern through ten caves, keep the dark away, and bring the fire back to the village.
+
+![C++](https://img.shields.io/badge/C%2B%2B-17-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)
+![OpenGL](https://img.shields.io/badge/OpenGL-GLUT-5586A4?style=for-the-badge&logo=opengl&logoColor=white)
+![Windows](https://img.shields.io/badge/Windows-MSVC-0078D6?style=for-the-badge&logo=windows&logoColor=white)
+![Levels](https://img.shields.io/badge/Levels-10%20%2B%20Boss-f5b942?style=for-the-badge)
+
+[**Play**](#-quick-start) · [**Gameplay**](#-gameplay) · [**Screenshots**](#-screenshots) · [**Controls**](#-controls) · [**The Boss**](#-the-boss) · [**Dev docs**](#-for-developers)
+
+<br>
+
+<img src="docs/menu.gif" alt="Main menu" width="70%">
+
+</div>
+
+---
+
+## 📖 The story
+
+The village fire has gone out. You take the last lantern and walk down into the cave to light it again.
+Every level is darker than the one before. At the very bottom waits the stone that can restart the fire, and the **Umbra Keeper** that guards it.
+
+The game opens and closes with a short story video (`intro.mp4`, `outro.mp4`).
+
+---
+
+## ✨ Features
+
+| | |
 |---|---|
-| Arrows or A / D | Move |
-| SPACE (or UP / W) | Jump |
-| R | Restart |
-| P or ESC | Pause |
-| F11 | Fullscreen on/off |
-| ENTER / mouse | Menus |
+| 🕯️ **Light is everything** | Your lantern is your health, your weapon and your map. Oil runs out. Pick up drops to keep it burning. |
+| 🗺️ **10 handcrafted levels** | Earn up to ⭐⭐⭐ per level by finishing with oil to spare. |
+| ♾️ **Survival mode** | An endless room where the danger rises every 20 seconds. Your best time is saved. |
+| 👹 **Final boss** | The Umbra Keeper: dashes, shadow bolts, two phases. |
+| 👻 **Smart enemies** | Crawlers, bats, and a ghost that only moves when your back is turned. |
+| 🎨 **Styled UI** | Cinzel and Alegreya Sans fonts, gold-framed panels, embers and a glowing lantern. |
+| 🔥 **Lantern-fire death** | The flame flares, collapses, and the music sinks underwater. |
+| 🔊 **Custom audio engine** | A software mixer with music, effects and an underwater filter. |
+| 🖥️ **16:9 fullscreen** | Starts fullscreen. Press **F11** to toggle. |
+| 🎬 **Story videos** | Media Foundation playback with an MCI fallback. |
 
-In the level select, **U** unlocks every level (for testing).
+---
 
-## Settings
-**SETTINGS** is on the main menu and in the pause panel: music volume, sound-effects volume
-(drag the bars with the mouse, or use LEFT / RIGHT), fullscreen, and a controls reminder.
-Your choices are saved in `settings.dat` next to the exe.
+## 🎮 Gameplay
 
-## Story videos
-Level 1 starts with an intro video and finishing level 10 plays an outro video (then the result
-panel opens). Put them in `assets/video/` as `intro.mp4` and `outro.mp4` (see `assets/video/README.txt`).
-They play with their own sound (the game music is switched off meanwhile) and can be skipped with
-SPACE, ENTER, ESC or a click. If a file is missing the game just carries on.
+<div align="center">
+<img src="docs/gameplay.gif" alt="Gameplay" width="70%">
+</div>
 
-## Run it
-1. Install **Visual Studio** (Community is fine) with the *Desktop development with C++* workload.
-2. Install the **C/C++ extension** in VS Code.
-3. Open this folder in VS Code (**File > Open Folder**) and press **F5**.
+### 🕹️ Modes
 
-**Share it with your team:** double-click `make_release.bat`. It builds the game and creates
-`release\LanternKeeper.zip` (exe + glut32.dll + assets). Send that zip; they unzip it and run `lantern_keeper.exe`.
+| Mode | What you do |
+|---|---|
+| **Levels** | Reach the door in each of the 10 caves. **3 stars** at 60% oil or more, **2 stars** at 30% or more. |
+| **Survival** | Stay alive as long as you can. Oil is **hidden outside your light**. Hold your light on an enemy for **4 seconds** to dissolve it. |
+| **Boss** | Unlocks after level 10. Burn the Umbra Keeper with your lantern light. |
 
-`build_game.bat` finds the compiler, compiles `main.cpp` and every `.cpp` under `src/`, and links
-GLUT from `include/` and `lib/`. `glut32.dll` must stay next to the exe.
+### 👾 Enemies
 
-## Project layout
+| Enemy | Behavior |
+|---|---|
+| 🐛 **Crawler** | Patrols the ground. Touch it and you lose oil and get knocked back. |
+| 🦇 **Bat** | Swoops through the air. Slow, but hard to dodge in tight rooms. |
+| 👻 **Ghost** | Moves **only when your back is turned**. Keep it in front of you. |
+| 🛢️ **Oil drop** | Not an enemy. Grab it to refill the lantern. |
+
+> 💡 **Tip:** enemies freeze inside your light. Frozen enemies still hurt if you walk into them.
+
+---
+
+## 👹 The Boss
+
+<div align="center">
+<img src="docs/boss.jpg" alt="Boss fight" width="70%">
+</div>
+
+The **Umbra Keeper** guards the heart of the cave.
+
+- 🔥 Keep it inside your lantern light to burn it (100 HP).
+- 🌀 It hovers, telegraphs, then **dashes**.
+- 🌑 It fires **shadow bolts**: 2 at first, 3 in phase 2.
+- 💢 At **50 HP** it becomes **enraged** and spawns minions.
+- 😵 It staggers at HP thresholds, which is your chance to burn it.
+
+---
+
+## 🖼️ Screenshots
+
+<table>
+<tr>
+<td align="center"><img src="docs/menu.jpg" alt="Menu"><br><b>Main menu</b></td>
+<td align="center"><img src="docs/levels.jpg" alt="Level select"><br><b>Level select</b></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/level.jpg" alt="Level"><br><b>In a cave</b></td>
+<td align="center"><img src="docs/survival.jpg" alt="Survival"><br><b>Survival mode</b></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/pause.jpg" alt="Pause"><br><b>Pause</b></td>
+<td align="center"><img src="docs/settings.jpg" alt="Settings"><br><b>Settings</b></td>
+</tr>
+</table>
+
+### 💀 When the lantern goes out
+
+<div align="center">
+<img src="docs/death.gif" alt="Death animation" width="60%">
+</div>
+
+The fire flares up, collapses into the dark, and the music drops underwater, right before the death panel opens.
+
+---
+
+## ⌨️ Controls
+
+| Action | Keys |
+|---|:---:|
+| Move | <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> |
+| Jump | <kbd>Space</kbd> / <kbd>↑</kbd> / <kbd>W</kbd> |
+| Restart level | <kbd>R</kbd> |
+| Pause | <kbd>P</kbd> or <kbd>Esc</kbd> |
+| Fullscreen | <kbd>F11</kbd> |
+| Menus | <kbd>Enter</kbd> or the mouse |
+| Unlock all levels (testing) | <kbd>U</kbd> in level select |
+
+The **Settings** menu has music and sound-effect volume. They are saved in `settings.dat`. Progress is saved in `progress.dat`.
+
+---
+
+## 🚀 Quick start
+
+**Requirements:** Windows, [Visual Studio](https://visualstudio.microsoft.com/) with *Desktop development with C++*, and VS Code with the *C/C++* extension.
+
+```text
+1. Clone the repo
+     git clone https://github.com/Kareem-Hany-77/lantern-keeper.git
+2. Open the folder in VS Code
+3. Press F5
 ```
-main.cpp            window + GLUT callbacks only
-build_game.bat      builds everything (new files are picked up automatically)
-include/  lib/      GLUT headers and library
+
+Or run `build_game.bat` from a Developer Command Prompt. It compiles `main.cpp` and every `.cpp` under `src/`.
+
+📦 **Share it with friends:** run `make_release.bat`. It builds `release\LanternKeeper.zip` with everything needed to play.
+
+> The story videos are `assets/video/intro.mp4` and `outro.mp4`. H.264 is recommended. If a video does not play, check `video_log.txt`.
+
+---
+
+## 🧰 For developers
+
+<details>
+<summary><b>📁 Project layout</b></summary>
+
+```text
+main.cpp                  entry point, GLUT setup
+build_game.bat            builds everything under src/
+make_release.bat          packs a release zip
 src/
-  core/       config.h (all constants), game (state machine), input, settings (saved options), window (fullscreen)
-  ui/         menu, level_select, pause, results, settings_panel, hud, button_list, ui, text
-  audio/      sound (what plays when), mixer + output (software mixer, waveOut), wav (loader)
-  video/      video (plays the intro / outro through Windows MCI)
-  gameplay/   play (the gameplay screen), oil, progress (saves), survival, spawner
-  entities/   player, enemy, enemy_ai
-  physics/    movement (gravity, jump, collisions)
-  world/      platform, objects, door, background, level, level_data_a/b, level_tuning
-  render/     shapes, light (darkness + glow), sprite, sprite_player, sprite_enemy
+├── audio/      sound engine and software mixer
+├── core/       config, input, game state
+├── entities/   player, enemies, boss
+├── gameplay/   play loop, death animation
+├── physics/    collision
+├── render/     shapes, sprites, glow
+├── ui/         menu, HUD, text, panels
+├── video/      story video playback
+└── world/      levels, tiles, background
+assets/
+├── fonts/      glyph atlases and license
+├── sounds/     music and effects
+├── video/      intro.mp4, outro.mp4
+└── loading.jpg, cave_bg.tga, rock.tga
+tools/make_font_atlas.py  regenerates the font atlases
+docs/                     README images
 ```
-Rule of thumb: one file per feature, every file under about 150 lines, file names unique.
-Saved progress lives in `progress.dat` next to the exe (ignored by Git).
 
-## Editing levels
-Levels are ASCII maps in `src/world/level_data_a.cpp` (1-5) and `level_data_b.cpp` (6-10).
-Each map is 20 x 15 tiles (40 px each), row 0 is the top of the screen.
+One file per feature, so changes stay small.
 
-| Char | Meaning |
-|---|---|
+</details>
+
+<details>
+<summary><b>🗺️ Editing levels</b></summary>
+
+Levels are text maps of **24 × 14** tiles (40 px each, a 960 × 540 world), in `src/world/level_data_a.cpp` (levels 1-5) and `level_data_b.cpp` (levels 6-10, plus the survival arena and boss map).
+
+| Glyph | Meaning |
+|:---:|---|
 | `#` | solid block |
-| `=` | thin ledge (top half of a tile) |
+| `=` | ledge |
 | `P` | player start |
-| `D` | exit door |
+| `D` | door |
+| `c` | crawler |
+| `b` | bat |
+| `g` | ghost |
 | `o` | oil drop |
-| `c` | crawler (walks, turns at edges) |
-| `b` | bat (flies at you in the dark) |
-| `g` | ghost (drifts through walls, but only while your back is turned) |
 
-Jump limits to keep a level fair: about 2 tiles up (80 px) and a 2-3 tile gap sideways.
-Per-level difficulty (oil burn speed, enemy speed) is in `src/world/level_tuning.cpp`.
-Every enemy placed next to the route is a real obstacle now: frozen ones still hurt if you touch them.
-The survival room is `ARENA_MAP` at the end of `level_data_b.cpp`.
+</details>
 
-## Sprites
-Characters are pixel art stored as text rows in `src/render/sprite_player.cpp`,
-`sprite_player_walk.cpp` and `sprite_enemy.cpp` (one character = one pixel, colours in `sprite.cpp`). The cave background (`assets/cave_bg.tga`) and platform rock (`assets/rock.tga`) are
-pictures loaded at start (keep the `assets/` folder next to the exe; if they are missing the game falls back to plain shapes).
+<details>
+<summary><b>🔤 Fonts and the text renderer</b></summary>
 
-## Tuning numbers
-All in `src/core/config.h`: gravity, jump, speeds, oil drain and pickup, light radius,
-enemy speeds, freeze distance, hit damage and knockback, star thresholds, survival dissolve time.
+Titles use **Cinzel Bold**, small text uses **Alegreya Sans Medium**. Both are baked into glyph atlases (`assets/fonts/display.tga`, `body.tga`) with metrics in `src/ui/font_data.cpp`.
 
-## Not in v1 (planned for v2)
-Sound effects, music and an options menu with volume.
+To change the fonts:
 
-## Loading screen
+```bash
+python tools/make_font_atlas.py display.ttf body.ttf
+```
 
-On start the game shows `assets/loading.jpg` with a yellow loading bar (drawn in code, `src/ui/loading.cpp`) while it loads saves, sounds and textures, then fades into the menu. See `assets/README_loading.txt`.
+If the atlases are missing the game falls back to GLUT bitmap fonts. Both fonts are under the SIL Open Font License (see `assets/fonts/FONTS_LICENSE.txt`).
 
-## Fonts, menu style and the death animation
+</details>
 
-- Text is drawn from baked font pictures in `assets/fonts/` (Cinzel for titles and buttons, Alegreya Sans for small text, both SIL OFL, see `FONTS_LICENSE.txt`). To change the fonts run `tools/make_font_atlas.py` (instructions inside). If the pictures are missing the game falls back to the old GLUT fonts.
-- `src/ui/decor.cpp` holds the menu atmosphere (embers, vignette, lantern icon); `src/render/shapes.cpp` has the carved panel / chamfered button shapes.
-- `src/gameplay/death_fx.cpp` is the lantern death animation. The circle starts growing and the music slows and sinks underwater at once; the death sound lands on the circle's peak together with a shock ring, and the result panel opens right then while the fire collapses behind it. Timings (`SFX_AT`, `IMPACT`, `PANEL_AT`...) are constants at the top of the file. The underwater effect lives in `src/audio/mixer.cpp` (`MixerSetWater`).
+<details>
+<summary><b>🔥 Death animation and audio</b></summary>
+
+`src/gameplay/death_fx.cpp` runs the lantern-fire death: flare, hold, shrink, dark. The music goes underwater at the first frame, the death sound lands with the shock ring, and the death panel opens right after.
+
+The underwater effect lives in `src/audio/mixer.cpp` (half-speed pitch, low-pass filter, slight wobble).
+
+</details>
+
+<details>
+<summary><b>🎚️ Tuning numbers</b></summary>
+
+Most gameplay numbers sit in `src/core/config.h`, such as the freeze distance, hit damage, dissolve time and star thresholds. Per-level tweaks are in `src/world/level_tuning.cpp`.
+
+</details>
+
+---
+
+<div align="center">
+
+**🏮 Keep the fire alive. 🏮**
+
+</div>
